@@ -91,8 +91,9 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); o
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .feed[hidden] { display: none; }
-.feed { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(720px, 100%); }
-@media (max-width: 760px) { .feed { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.feed { grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(880px, 100%); }
+@media (max-width: 900px) { .feed { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.feed .hunt b { color: #ffb4a8; }
 .hunger { display: flex; align-items: center; gap: 8px; }
 .meter { width: 90px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1); overflow: hidden; }
 .meter i { display: block; height: 100%; width: 50%; background: var(--accent); border-radius: 3px; transition: width .4s; }
@@ -193,7 +194,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     </dl>
     <ul class="stock">
       <li><span class="dot" style="background:#5d5a3c"></span><div><b>아이마라 울프피쉬</b><span><i>Hoplias aimara</i> · 약 25 cm · 주로 바닥에 엎드려 있음</span></div></li>
-      <li><span class="dot" style="background:#eadf9e"></span><div><b>알비노 나비비파</b><span>이끼 담당 · 바닥과 유리면을 돌아다님</span></div></li>
+      <li><span class="dot" style="background:#eadf9e"></span><div><b>알비노 나비비파</b><span id="pleco-note">이끼 담당 · 바닥과 유리면을 돌아다님</span></div></li>
     </ul>
   </div>
 </details>
@@ -229,6 +230,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     <button type="button" data-food="loach"><b>냉동 미꾸라지</b><span>1마리 · 가라앉으면 받아먹어요</span></button>
     <button type="button" data-food="pellet"><b>사료</b><span>한 꼬집 · 남으면 비파 몫</span></button>
     <button type="button" data-food="tweezer"><b>핀셋 급여</b><span>미꾸라지를 핀셋으로 들고 직접 줘요</span></button>
+    <button type="button" data-food="plecohunt" class="hunt" id="hunt-btn"><b>비파 사냥</b><span>아이마라가 합사한 비파를 노려요</span></button>
   </div>
   <div class="controls" role="toolbar" aria-label="보기 설정">
     <button id="v-front" type="button">정면</button>
@@ -1177,7 +1179,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
   let fingerMode = false;
   A.hunger = 55; A.attn = null; A.night = false;
   A.dir = A.head.clone(); A.dirVel = new V3(); A.yawRate = 0; A.gape = 0; A.breath = 0;
-  const feedCount = { goldfish: 0, loach: 0, pellet: 0 };
+  const feedCount = { goldfish: 0, loach: 0, pellet: 0, pleco: 0 };
   let goldMats = null, loachMat = null;
   function goldfishMats() {
     if (goldMats) return goldMats;
@@ -1242,6 +1244,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     if (feedCount.goldfish) parts.push(`금붕어 ${feedCount.goldfish}`);
     if (feedCount.loach) parts.push(`미꾸라지 ${feedCount.loach}`);
     if (feedCount.pellet) parts.push(`사료 ${feedCount.pellet}알`);
+    if (feedCount.pleco) parts.push(`비파 ${feedCount.pleco}`);
     logEl.textContent = parts.length ? parts.join(' · ') : '아직 없음';
   }
   function ripple(x, z) {
@@ -1286,8 +1289,30 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     tweezer = null;
     stageEl.classList.remove('tweezer'); controls.enableRotate = !fingerMode;
   }
+  // the pleco as prey: the aimara stalks it like a goldfish; afterwards it can be put back in
+  const huntBtn = document.getElementById('hunt-btn'), plecoNote = document.getElementById('pleco-note');
+  function setHuntButton() {
+    huntBtn.querySelector('b').textContent = P.gone ? '비파 다시 넣기' : '비파 사냥';
+    huntBtn.querySelector('span').textContent = P.gone ? '새 알비노 나비비파를 넣어요' : '아이마라가 합사한 비파를 노려요';
+    plecoNote.textContent = P.gone ? '아이마라에게 잡아먹혔어요…' : '이끼 담당 · 바닥과 유리면을 돌아다님';
+  }
+  function plecoHunt() {
+    if (P.gone) {
+      P.gone = false; pleco.group.visible = true;
+      P.mode = 'floor'; P.moving = false; P.food = null; P.timer = 2;
+      P.pos.set(rand(20, 60), 0, rand(8, 22)); P.pos.y = sandH(P.pos.x, P.pos.z);
+      setHuntButton(); toast('새 알비노 나비비파를 넣었어요');
+      return;
+    }
+    if (foods.some(f => f.alive && f.type === 'pleco')) { toast('아이마라가 이미 비파를 노리고 있어요'); return; }
+    if (P.mode === 'glass') { P.stay = 0; startSwim(false); }
+    foods.push({ type: 'pleco', alive: true, pos: P.pos.clone() });
+    A.fullNoted = false;
+    toast('아이마라가 비파를 노리기 시작했어요');
+  }
   function dropFood(type) {
     if (type === 'tweezer') { startTweezer(); return; }
+    if (type === 'plecohunt') { plecoHunt(); return; }
     A.fullNoted = false;
     const x = rand(-45, 45), z = rand(2, 18);
     ripple(x, z);
@@ -1343,6 +1368,8 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
         quatFromBasis(f.head, UP, f.fish.group.quaternion);
         f.fish.phase += dt * (6 + f.speed * 0.9); f.fish.amp = 0.25 + Math.min(f.speed * 0.04, 0.9);
         f.fish.animate(time, 0.5);
+      } else if (f.type === 'pleco') {
+        f.pos.copy(P.pos); f.pos.y += 1;
       } else if (f.type === 'tweezer') {
         f.pos.lerp(f.aim, Math.min(1, dt * 10));
         f.mesh.position.copy(f.pos);
@@ -1390,6 +1417,8 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     const near = list => list.sort((a, b) => a.pos.distanceTo(ah) - b.pos.distanceTo(ah))[0] || null;
     const live = foods.filter(f => f.alive);
     if (!live.length) return null;
+    const plecoPrey = live.find(f => f.type === 'pleco');
+    if (plecoPrey) return plecoPrey;              // a hunt you asked for happens even on a full stomach
     if (A.hunger < 12) {
       if (!A.fullNoted) { A.fullNoted = true; toast('배가 불러서 먹이에 관심이 없대요'); }
       return null;
@@ -1404,7 +1433,14 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     removeFood(f);
     const kind = f.type === 'tweezer' ? 'loach' : f.type;
     feedCount[kind]++; updateLog();
-    A.hunger = Math.max(0, A.hunger - ({ goldfish: 22, loach: 35, pellet: 3 })[kind]);
+    A.hunger = Math.max(0, A.hunger - ({ goldfish: 22, loach: 35, pellet: 3, pleco: 40 })[kind]);
+    if (f.type === 'pleco') {
+      P.gone = true; pleco.group.visible = false; P.food = null;
+      burst(P.pos.clone().setY(P.pos.y + 1), 30); bursts[bursts.length - 1].pts.material.color.set(0xf3e6b0);
+      setHuntButton(); toast('아이마라가 비파를 잡아먹었어요…');
+      A.mode = 'chew'; A.prey = null; A.want = 0; A.timer = 6;
+      return;
+    }
     if (f.type === 'tweezer') { endTweezer(false); toast('핀셋에서 미꾸라지를 낚아챘어요!'); A.timer = 3; }
     else if (f.type === 'goldfish') { burst(f.pos, 26); toast('아이마라가 금붕어를 낚아챘어요'); A.timer = 4; }
     else if (f.type === 'loach') { toast('아이마라가 미꾸라지를 삼켰어요'); A.timer = 3; }
@@ -1428,7 +1464,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
   function huntStep(dt) {
     const f = A.prey, ah = aimaraHead();
     const to = f.pos.clone().sub(ah), d = to.length(), dir = to.clone().normalize();
-    if (f.type === 'goldfish' || f.type === 'tweezer') {
+    if (f.type === 'goldfish' || f.type === 'tweezer' || f.type === 'pleco') {
       if (A.mode === 'strike') {
         A.strikeT -= dt; A.want = 58; A.turn = 7;
         if (d < 3.2) { eatPrey(f); return; }
@@ -1438,7 +1474,8 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
         if (A.timer <= 0) A.mode = 'ambush';
       } else if (d < 9.5 && A.head.dot(dir) > 0.82) {
         A.mode = 'strike'; A.strikeT = 0.38; f.dodge = Math.random() < 0.3;
-      } else if (d < 34) { A.mode = 'stalk'; A.want = 3.2; A.turn = 1.7; }
+      } else if (f.type === 'pleco') { A.mode = 'stalk'; A.want = d > 25 ? 6 : 3.6; A.turn = 1.9; }   // a pleco never swims into range: go after it
+      else if (d < 34) { A.mode = 'stalk'; A.want = 3.2; A.turn = 1.7; }
       else { A.mode = 'ambush'; A.want = 0; A.turn = 0.9; }
     } else {
       A.mode = 'forage'; A.want = d > 12 ? 9 : 3.5; A.turn = 2.4;
@@ -1541,6 +1578,13 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
   P.pos.y = sandH(P.pos.x, P.pos.z);
   floorQuat(P.h, pleco.group.quaternion);
   function updatePleco(dt, time) {
+    if (P.gone) return;
+    // when the aimara closes in during a hunt, the pleco scuttles away along the sand
+    if (P.mode === 'floor' && A.prey && A.prey.type === 'pleco' && aimaraHead().distanceTo(P.pos) < 16) {
+      const away = P.pos.clone().sub(A.pos).setY(0).normalize();
+      P.target.set(clamp(P.pos.x + away.x * 20, -66, 66), 0, clamp(P.pos.z + away.z * 20, -8, 25));
+      P.moving = true; P.timer = 0; P.food = null;
+    }
     let flap = 0.06;
     if (P.mode === 'swim') {
       const s = P.swim; s.t += dt / s.dur; const k = ss(0, 1, s.t);
@@ -1898,6 +1942,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     if (useScan) animateAimaraGLB(); else aimara.animate(time, 0.1);
   }
   function strandedPleco(dt, time) {
+    if (P.gone) return;
     P.pos.y = sandH(P.pos.x, P.pos.z) - 0.1;
     pleco.group.position.copy(P.pos);
     floorQuat(P.h, pleco.group.quaternion);
