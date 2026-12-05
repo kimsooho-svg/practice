@@ -1,0 +1,616 @@
+<title>메모장</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: two-pane notepad — memo list on the left, ruled writing sheet on the right; stacks to one pane on phones */
+:root {
+  --bg: #eef1f4;
+  --paper: #fbfcfd;
+  --ink: #1d2430;
+  --muted: #566173;
+  --line: #dbe2ea;
+  --rule: #e4eaf1;
+  --accent: #2f5bd3;
+  --accent-soft: #e3eafb;
+  --danger: #c0392b;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141820; --paper: #1b2029; --ink: #e3e8ef; --muted: #8b95a5; --line: #2b323e; --rule: #232a35;
+  --accent: #7d9cf0; --accent-soft: #243152; --danger: #ec7063; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141820; --paper: #1b2029; --ink: #e3e8ef; --muted: #8b95a5; --line: #2b323e; --rule: #232a35;
+  --accent: #7d9cf0; --accent-soft: #243152; --danger: #ec7063; color-scheme: dark }
+
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px; box-sizing: border-box;
+}
+.app {
+  height: 100%; max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 280px minmax(0, 1fr);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+}
+/* sidebar */
+.side { display: flex; flex-direction: column; border-right: 1px solid var(--line); min-height: 0; }
+.side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 10px; }
+.side-head h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.side-head { flex-wrap: wrap; }
+.head-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.type-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.typing #body { caret-color: var(--accent); }
+.count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.btn {
+  font: inherit; font-size: 13px; font-weight: 500; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 6px 10px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.btn.danger { color: var(--danger); }
+.btn.danger.confirm { background: var(--danger); border-color: var(--danger); color: var(--paper); }
+.btn:focus-visible, .item:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search { padding: 0 16px 10px; }
+.search input {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px;
+}
+.list { flex: 1; overflow-y: auto; border-top: 1px solid var(--line); min-height: 0; }
+.item {
+  display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0;
+  border-bottom: 1px solid var(--rule); padding: 11px 16px; cursor: pointer;
+}
+.item:hover { background: var(--bg); }
+.item[aria-current="true"] { background: var(--accent-soft); }
+.item .t { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .p { color: var(--muted); font-size: 13px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .d { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 4px; }
+.empty-list { padding: 24px 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+/* editor */
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.bar .status { margin-right: auto; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.back { display: none; }
+.sheet { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 20px 28px 0; }
+#title {
+  font: inherit; font-size: 22px; font-weight: 600; color: var(--ink); background: none; border: 0;
+  padding: 4px 0; margin-bottom: 6px; width: 100%;
+}
+#title::placeholder, #body::placeholder { color: var(--muted); }
+#body {
+  flex: 1; resize: none; font: inherit; font-size: 15px; color: var(--ink); border: 0; padding: 0 0 20px;
+  line-height: 30px; background-color: transparent;
+  background-image: linear-gradient(to bottom, transparent 29px, var(--rule) 29px);
+  background-size: 100% 30px; background-attachment: local;
+}
+#title:focus, #body:focus { outline: none; }
+.foot { display: flex; gap: 16px; padding: 8px 28px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.blank { flex: 1; display: grid; place-content: center; text-align: center; gap: 12px; color: var(--muted); padding: 24px; }
+.blank strong { color: var(--ink); font-size: 16px; font-weight: 600; }
+.note { padding: 8px 16px; font-size: 12px; color: var(--muted); background: var(--bg); border-top: 1px solid var(--line); }
+
+@media (max-width: 720px) {
+  body { padding-block: 0; padding-left: 0; padding-right: 0; }
+  .app { grid-template-columns: 1fr; border-radius: 0; border: 0; }
+  .side, .main { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .app.editing .side { display: none; }
+  .app:not(.editing) .main { display: none; }
+  .back { display: inline-block; }
+  .sheet { padding: 16px 16px 0; }
+  .foot { padding: 8px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app" id="app">
+  <aside class="side">
+    <div class="side-head">
+      <div><h1>메모장</h1><div class="count" id="count">불러오는 중…</div></div>
+      <div class="head-btns">
+        <button class="btn type-btn" id="typeBtn" type="button" title="새 메모에 랜덤 문학작품을 사람이 치듯이 입력해요">▶ 랜덤 작품</button>
+        <button class="btn type-btn" id="nutriBtn" type="button" title="새 메모에 영양과 건강 정리 노트를 길게 입력해요">▶ 영양 노트</button>
+        <button class="btn type-btn" id="edcBtn" type="button" title="새 메모에 환경호르몬 정리 노트를 입력해요">▶ 환경호르몬 노트</button>
+        <button class="btn primary" id="newBtn" type="button">+ 새 메모</button>
+      </div>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="메모 검색" autocomplete="off"></div>
+    <div class="list" id="list" role="list"></div>
+    <div class="note" id="note" hidden></div>
+  </aside>
+
+  <section class="main">
+    <div class="bar">
+      <button class="btn back" id="backBtn" type="button">← 목록</button>
+      <span class="status" id="status"></span>
+      <button class="btn type-btn" id="typeHereBtn" type="button" hidden title="지금 열린 메모 끝에 랜덤 문학작품을 이어서 입력해요">▶ 여기에 랜덤 작품</button>
+      <button class="btn type-btn" id="nutriHereBtn" type="button" hidden title="지금 열린 메모 끝에 영양과 건강 정리 노트를 이어서 입력해요">▶ 여기에 영양 노트</button>
+      <button class="btn type-btn" id="edcHereBtn" type="button" hidden title="지금 열린 메모 끝에 환경호르몬 정리 노트를 이어서 입력해요">▶ 여기에 환경호르몬 노트</button>
+      <button class="btn danger" id="delBtn" type="button" hidden>삭제</button>
+    </div>
+    <div class="blank" id="blank">
+      <strong>메모를 골라 열거나 새로 써보세요</strong>
+      <span>쓰는 동안 자동으로 저장돼요. 다른 기기에서 열어도 그대로 있어요.</span>
+      <div><button class="btn primary" id="newBtn2" type="button">+ 새 메모</button></div>
+    </div>
+    <div class="sheet" id="sheet" hidden>
+      <input id="title" type="text" placeholder="제목" autocomplete="off">
+      <textarea id="body" placeholder="여기에 메모를 적어요…"></textarea>
+    </div>
+    <div class="foot" id="foot" hidden><span id="chars">0자</span><span id="lines">0줄</span><span id="edited"></span></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const app = $("app"), listEl = $("list"), titleEl = $("title"), bodyEl = $("body");
+  let memos = [];          // {id, title, body, updated}
+  let currentId = null;
+  let store = null;        // {save(m), remove(id)}
+  let pending = null, saving = false, saveTimer = null;
+
+  const fmt = ts => {
+    if (!ts) return "";
+    const d = new Date(ts), now = new Date();
+    const p = n => String(n).padStart(2, "0");
+    const time = `${p(d.getHours())}:${p(d.getMinutes())}`;
+    if (d.toDateString() === now.toDateString()) return `오늘 ${time}`;
+    return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${time}`;
+  };
+  const setStatus = t => { $("status").textContent = t; };
+
+  function renderList() {
+    const q = $("q").value.trim().toLowerCase();
+    const rows = memos.slice().sort((a, b) => b.updated - a.updated)
+      .filter(m => !q || (m.title + " " + m.body).toLowerCase().includes(q));
+    $("count").textContent = `메모 ${memos.length}개`;
+    listEl.replaceChildren();
+    if (!rows.length) {
+      const e = document.createElement("div");
+      e.className = "empty-list";
+      e.textContent = memos.length ? "검색 결과가 없어요." : "아직 메모가 없어요. 위의 ‘+ 새 메모’를 눌러 첫 메모를 써보세요.";
+      listEl.append(e);
+      return;
+    }
+    for (const m of rows) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "item"; b.setAttribute("role", "listitem");
+      b.setAttribute("aria-current", m.id === currentId ? "true" : "false");
+      const t = document.createElement("div"); t.className = "t";
+      const firstLine = m.body.split("\n").find(l => l.trim()) || "";
+      t.textContent = m.title.trim() || firstLine || "제목 없음";
+      const p = document.createElement("div"); p.className = "p";
+      p.textContent = m.title.trim() ? (firstLine || "내용 없음") : (m.body.split("\n").filter(l => l.trim())[1] || " ");
+      const d = document.createElement("div"); d.className = "d"; d.textContent = fmt(m.updated);
+      b.append(t, p, d);
+      b.addEventListener("click", () => open(m.id));
+      listEl.append(b);
+    }
+  }
+
+  function renderEditor() {
+    const m = memos.find(x => x.id === currentId);
+    $("blank").hidden = !!m; $("sheet").hidden = !m; $("foot").hidden = !m; $("delBtn").hidden = !m; $("typeHereBtn").hidden = !m; $("nutriHereBtn").hidden = !m; $("edcHereBtn").hidden = !m;
+    resetDel();
+    if (!m) { app.classList.remove("editing"); return; }
+    if (document.activeElement !== titleEl) titleEl.value = m.title;
+    if (document.activeElement !== bodyEl) bodyEl.value = m.body;
+    updateFoot(m);
+  }
+  function updateFoot(m) {
+    $("chars").textContent = `${m.body.length.toLocaleString()}자`;
+    $("lines").textContent = `${m.body ? m.body.split("\n").length : 0}줄`;
+    $("edited").textContent = "수정 " + fmt(m.updated);
+  }
+
+  function open(id) {
+    flush();
+    currentId = id; app.classList.add("editing");
+    titleEl.value = ""; bodyEl.value = "";
+    const m = memos.find(x => x.id === id);
+    if (m) { titleEl.value = m.title; bodyEl.value = m.body; }
+    setStatus("");
+    renderList(); renderEditor();
+  }
+
+  function newMemo() {
+    const id = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const m = { id, title: "", body: "", updated: Date.now() };
+    memos.push(m);
+    open(id);
+    queueSave(m, 0);
+    setTimeout(() => { if (!playing) bodyEl.focus(); }, 0);
+  }
+
+  function onInput() {
+    const m = memos.find(x => x.id === currentId);
+    if (!m) return;
+    m.title = titleEl.value; m.body = bodyEl.value; m.updated = Date.now();
+    updateFoot(m); renderList();
+    setStatus("입력 중…");
+    queueSave(m, 600);
+  }
+
+  function queueSave(m, delay) {
+    pending = { ...m };
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(runSave, delay);
+  }
+  function flush() { if (pending) { clearTimeout(saveTimer); runSave(); } }
+  async function runSave() {
+    if (saving || !pending || !store) return;
+    const m = pending; pending = null; saving = true;
+    try { await store.save(m); setStatus("저장됨 " + fmt(m.updated).replace("오늘 ", "")); }
+    catch (e) { setStatus("저장하지 못했어요. 잠시 후 다시 입력해 보세요."); }
+    saving = false;
+    if (pending) runSave();
+  }
+
+  let delArmed = false, delTimer = null;
+  function resetDel() { delArmed = false; clearTimeout(delTimer); $("delBtn").textContent = "삭제"; $("delBtn").classList.remove("confirm"); }
+  $("delBtn").addEventListener("click", async () => {
+    if (!delArmed) {
+      delArmed = true; $("delBtn").textContent = "정말 삭제할까요?"; $("delBtn").classList.add("confirm");
+      delTimer = setTimeout(resetDel, 4000); return;
+    }
+    const id = currentId;
+    if (pending && pending.id === id) { pending = null; clearTimeout(saveTimer); }
+    memos = memos.filter(x => x.id !== id);
+    currentId = null; renderList(); renderEditor();
+    setStatus("");
+    try { await store.remove(id); } catch (e) { setStatus("삭제하지 못했어요."); }
+  });
+
+  titleEl.addEventListener("input", onInput);
+  bodyEl.addEventListener("input", onInput);
+  titleEl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); bodyEl.focus(); } });
+  $("q").addEventListener("input", renderList);
+  $("newBtn").addEventListener("click", newMemo);
+  $("newBtn2").addEventListener("click", newMemo);
+  $("backBtn").addEventListener("click", () => { flush(); currentId = null; renderList(); renderEditor(); });
+  window.addEventListener("pagehide", flush);
+
+  // ---- typing playback: random public-domain Korean poems (authors died before 1963) ----
+  const WORKS = [
+    { title: "서시", author: "윤동주", text: "죽는 날까지 하늘을 우러러\n한 점 부끄럼이 없기를,\n잎새에 이는 바람에도\n나는 괴로워했다.\n별을 노래하는 마음으로\n모든 죽어 가는 것을 사랑해야지\n그리고 나한테 주어진 길을\n걸어가야겠다.\n\n오늘 밤에도 별이 바람에 스치운다." },
+    { title: "새로운 길", author: "윤동주", text: "내를 건너서 숲으로\n고개를 넘어서 마을로\n\n어제도 가고 오늘도 갈\n나의 길 새로운 길\n\n민들레가 피고 까치가 날고\n아가씨가 지나고 바람이 일고\n\n나의 길은 언제나 새로운 길\n오늘도…… 내일도……\n\n내를 건너서 숲으로\n고개를 넘어서 마을로" },
+    { title: "진달래꽃", author: "김소월", text: "나 보기가 역겨워\n가실 때에는\n말없이 고이 보내 드리오리다\n\n영변에 약산\n진달래꽃\n아름 따다 가실 길에 뿌리오리다\n\n가시는 걸음 걸음\n놓인 그 꽃을\n사뿐히 즈려밟고 가시옵소서\n\n나 보기가 역겨워\n가실 때에는\n죽어도 아니 눈물 흘리오리다" },
+    { title: "산유화", author: "김소월", text: "산에는 꽃 피네\n꽃이 피네\n갈 봄 여름 없이\n꽃이 피네\n\n산에\n산에\n피는 꽃은\n저만치 혼자서 피어 있네\n\n산에서 우는 작은 새여\n꽃이 좋아\n산에서\n사노라네\n\n산에는 꽃 지네\n꽃이 지네\n갈 봄 여름 없이\n꽃이 지네" },
+    { title: "엄마야 누나야", author: "김소월", text: "엄마야 누나야 강변 살자\n뜰에는 반짝이는 금모래빛\n뒷문 밖에는 갈잎의 노래\n엄마야 누나야 강변 살자" },
+    { title: "청포도", author: "이육사", text: "내 고장 칠월은\n청포도가 익어 가는 시절\n\n이 마을 전설이 주저리주저리 열리고\n먼 데 하늘이 꿈꾸며 알알이 들어와 박혀\n\n하늘 밑 푸른 바다가 가슴을 열고\n흰 돛 단 배가 곱게 밀려서 오면\n\n내가 바라는 손님은 고달픈 몸으로\n청포를 입고 찾아온다고 했으니\n\n내 그를 맞아 이 포도를 따 먹으면\n두 손은 함뿍 적셔도 좋으련\n\n아이야 우리 식탁엔 은쟁반에\n하이얀 모시 수건을 마련해 두렴" },
+  ];
+  const NUTRITION = { title: "영양과 건강 정리 노트", pace: 0.55, text: `1. 영양소란 무엇인가
+- 영양소: 몸이 에너지를 얻고, 몸을 만들고, 기능을 조절하는 데 쓰는 식품 속 성분
+- 6대 영양소: 탄수화물, 지질, 단백질, 비타민, 무기질, 물
+- 에너지를 내는 것은 탄수화물·지질·단백질 세 가지 (3대 열량영양소)
+- 1g당 에너지: 탄수화물 4kcal, 단백질 4kcal, 지질 9kcal, 알코올 7kcal
+- 알코올은 열량은 있지만 영양소로 치지 않는다. 그래서 '빈 열량'이라고 부름
+
+2. 한국인 영양소 섭취기준 (KDRIs)
+- 평균필요량: 건강한 사람 절반의 필요를 채우는 양
+- 권장섭취량: 평균필요량에 여유를 더해 거의 모든 사람(97~98%)의 필요를 채우는 양
+- 충분섭취량: 근거가 부족해서 권장섭취량을 정하기 어려울 때 쓰는 기준
+- 상한섭취량: 이 이상 먹으면 건강에 해로울 수 있는 양
+- 만성질환위험감소섭취량: 나트륨처럼 줄일수록 만성질환 위험이 낮아지는 영양소에 쓰는 기준
+- 성인 에너지 적정비율: 탄수화물 55~65%, 단백질 7~20%, 지질 15~30%
+
+3. 탄수화물
+- 단당류: 포도당, 과당, 갈락토스
+- 이당류: 설탕(포도당+과당), 젖당(포도당+갈락토스), 엿당(포도당+포도당)
+- 다당류: 녹말(전분), 글리코겐, 식이섬유
+- 글리코겐은 간과 근육에 저장되는 동물성 탄수화물
+- 뇌와 적혈구는 주로 포도당을 에너지원으로 쓴다
+- 식이섬유는 사람의 소화효소로 분해되지 않음
+  · 수용성 식이섬유: 혈중 콜레스테롤과 혈당 상승을 낮추는 데 도움 (귀리, 콩, 사과)
+  · 불용성 식이섬유: 변의 부피를 늘려 배변을 돕는다 (현미, 채소 줄기, 통곡물)
+- 식이섬유 충분섭취량: 성인 남자 약 30g, 여자 약 20g
+- 혈당지수(GI): 포도당을 먹었을 때를 100으로 두고 혈당이 오르는 속도를 비교한 값
+  · 70 이상 고GI, 55 이하 저GI
+  · 같은 식품도 조리법, 함께 먹는 음식, 익은 정도에 따라 달라진다
+- 인슐린: 혈당을 낮추는 호르몬 / 글루카곤: 혈당을 올리는 호르몬
+
+4. 지질
+- 중성지방: 글리세롤 1개 + 지방산 3개, 몸에 저장되는 지방의 대부분
+- 포화지방산: 주로 동물성 지방, 실온에서 고체 (버터, 돼지기름)
+- 불포화지방산: 주로 식물성 기름과 생선, 실온에서 액체
+- 필수지방산: 몸에서 만들 수 없는 리놀레산(오메가-6), 알파-리놀렌산(오메가-3)
+- 트랜스지방: 액체 기름을 고체로 만드는 부분경화 과정에서 생김, 섭취를 최대한 줄여야 함
+- 콜레스테롤: 세포막, 담즙산, 스테로이드 호르몬, 비타민 D의 원료
+- 지단백질
+  · LDL: 간에서 조직으로 콜레스테롤을 운반, 많으면 혈관벽에 쌓여 동맥경화 위험 ↑
+  · HDL: 조직의 콜레스테롤을 간으로 되돌려 보냄, 높을수록 유리
+- 오메가-3 지방산(EPA, DHA)은 등푸른생선에 많고 중성지방을 낮추는 데 도움
+
+5. 단백질
+- 아미노산이 펩타이드 결합으로 연결된 것
+- 필수아미노산 9가지: 류신, 이소류신, 발린, 라이신, 메티오닌, 페닐알라닌, 트레오닌, 트립토판, 히스티딘
+- 제한아미노산: 식품에서 가장 부족한 필수아미노산
+  · 곡류는 라이신이, 콩류는 메티오닌이 부족한 편
+  · 밥과 콩을 함께 먹으면 서로 부족한 부분을 채운다 (단백질 보완 효과)
+- 기능: 근육과 장기 구성, 효소, 호르몬, 항체, 체액 균형, 물질 운반
+- 질소평형: 섭취한 질소와 배설한 질소의 차이
+  · 양(+)의 평형: 성장기, 임신기, 회복기
+  · 음(-)의 평형: 기아, 심한 질병, 화상
+- 단백질-에너지 영양불량
+  · 콰시오커: 에너지는 어느 정도 있으나 단백질이 크게 부족, 부종과 복부 팽만
+  · 마라스무스: 에너지와 단백질 모두 부족, 심하게 마르고 근육이 소모됨
+
+6. 에너지 대사와 체중
+- 하루 총에너지소비량 = 기초대사량 + 신체활동 + 식사성 발열효과
+- 기초대사량: 숨쉬기, 심장 박동, 체온 유지처럼 생명 유지에 쓰는 최소 에너지, 총소비량의 약 60~70%
+- 기초대사량은 근육량이 많을수록, 나이가 적을수록 높다
+- 식사성 발열효과: 음식을 소화·흡수·대사하는 데 드는 에너지, 총소비량의 약 10%
+- 체질량지수(BMI) = 체중(kg) ÷ 키(m)²
+  · 18.5 미만 저체중
+  · 18.5~22.9 정상
+  · 23~24.9 비만 전단계(과체중)
+  · 25 이상 비만
+- 복부비만 기준(허리둘레): 남자 90cm 이상, 여자 85cm 이상
+- 체중 감량은 한 달에 2kg 안팎의 완만한 속도가 근육 손실과 요요를 줄인다
+
+7. 비타민
+- 지용성 비타민: A, D, E, K / 몸에 저장되어 과잉증 위험이 있음
+  · 비타민 A: 시각(로돕신), 상피세포 유지 / 결핍 시 야맹증
+  · 비타민 D: 칼슘 흡수, 뼈 건강, 햇빛을 받으면 피부에서 합성 / 결핍 시 구루병(어린이), 골연화증(성인)
+  · 비타민 E: 항산화, 세포막 보호
+  · 비타민 K: 혈액 응고, 장내 세균도 일부 합성
+- 수용성 비타민: B군, C / 많이 먹으면 대부분 소변으로 배출
+  · 비타민 B1(티아민): 탄수화물 대사 / 결핍 시 각기병
+  · 비타민 B2(리보플라빈): 결핍 시 구각염, 설염
+  · 니아신: 결핍 시 펠라그라 (피부염, 설사, 치매)
+  · 엽산: 세포 분열, 임신 초기 태아 신경관 형성에 중요
+  · 비타민 B12: 동물성 식품에만 들어 있어 엄격한 채식주의자는 부족해지기 쉬움
+  · 비타민 C: 콜라겐 합성, 항산화, 비헴철 흡수를 도움 / 결핍 시 괴혈병
+
+8. 무기질과 물
+- 다량무기질: 칼슘, 인, 나트륨, 칼륨, 마그네슘, 염소, 황
+- 미량무기질: 철, 아연, 구리, 요오드, 셀레늄, 불소 등
+- 칼슘: 뼈와 치아, 근육 수축, 혈액 응고
+  · 우유, 멸치, 두부, 녹색 채소에 많음
+  · 부족하면 골다공증 위험 ↑, 20~30대에 최대 골량을 쌓아두는 것이 중요
+- 철: 헤모글로빈의 구성 성분, 산소 운반
+  · 헴철(육류, 생선)이 비헴철(채소, 곡류)보다 흡수가 잘 됨
+  · 비타민 C와 같이 먹으면 비헴철 흡수 ↑, 차와 커피의 탄닌은 흡수 ↓
+  · 부족하면 철 결핍성 빈혈, 가임기 여성과 성장기에 특히 주의
+- 나트륨: 체액 균형, 신경 전달
+  · 만성질환위험감소섭취량 하루 2,300mg (소금으로 약 5.8g)
+  · 많이 먹으면 고혈압, 위암 위험 ↑ / 국물, 김치, 젓갈, 가공식품이 주요 공급원
+- 칼륨: 나트륨 배출을 도와 혈압 조절에 유리, 채소와 과일에 많음
+- 요오드: 갑상선 호르몬의 원료, 미역과 다시마에 많음
+- 물: 체중의 약 50~60%, 체온 조절, 영양소 운반, 노폐물 배출
+  · 갈증을 느낄 때는 이미 몸에 수분이 부족해지기 시작한 상태
+
+9. 생애주기별 영양
+- 임신기: 엽산(신경관 결손 예방), 철(혈액량 증가), 칼슘 필요량 ↑, 알코올은 금지
+- 영아기: 모유는 면역 성분이 들어 있는 가장 좋은 첫 음식, 생후 6개월 무렵부터 이유식 시작
+- 청소년기: 성장 급등기라 에너지, 단백질, 칼슘, 철 필요량이 많음, 아침 결식과 무리한 다이어트 주의
+- 노인기: 기초대사량 감소, 근감소증 예방을 위해 단백질 충분히, 비타민 D와 칼슘, 씹기 쉬운 조리
+
+10. 식생활과 건강 정리
+- 끼니를 거르지 말고 세 끼를 규칙적으로
+- 곡류는 통곡물로 일부 바꾸기
+- 채소와 과일을 매일, 다양한 색으로
+- 단백질은 생선, 콩, 달걀, 살코기를 골고루
+- 짠 음식, 단 음료, 튀긴 음식 줄이기
+- 물을 충분히 마시고 술은 피하거나 줄이기
+- 식품 표시의 영양성분표에서 나트륨, 당류, 포화지방을 확인하는 습관
+- 영양제는 식사를 보충하는 것이지 대신하는 것이 아님
+
+※ 시험 전 체크: 열량 4·4·9·7 / BMI 23·25 / 나트륨 2,300mg / 결핍증 짝 맞추기 (B1-각기병, 니아신-펠라그라, C-괴혈병, D-구루병, A-야맹증)` };
+  const EDC = { title: "환경호르몬 정리 노트", pace: 0.55, text: `1. 정의
+- 정식 명칭: 내분비계 장애물질 (EDCs, Endocrine Disrupting Chemicals)
+- 몸 밖에서 들어와 호르몬의 합성, 분비, 운반, 수용체 결합, 작용, 배설을 방해하는 화학물질
+- 호르몬처럼 몸속에서 작용한다고 해서 '환경호르몬'이라는 말이 널리 쓰임
+
+2. 작용 방식
+- 모방: 진짜 호르몬인 척 수용체에 결합해 신호를 보냄 (예: 비스페놀A가 에스트로겐처럼 작용)
+- 차단: 수용체를 막아 진짜 호르몬이 작용하지 못하게 함 (예: 일부 프탈레이트가 남성호르몬 작용 방해)
+- 교란: 호르몬의 합성, 분해, 운반 과정 자체를 바꿈 (예: 갑상선 호르몬 대사 방해)
+
+3. 특징
+- 아주 적은 양으로도 영향: 호르몬 자체가 극미량으로 작용하기 때문
+- 지용성: 지방조직에 쌓이고 잘 배출되지 않음
+- 생물농축: 먹이사슬 위로 갈수록 농도가 높아짐, 사람은 최상위 섭취자
+- 잔류성: 환경에서 잘 분해되지 않음 (다이옥신, PCB)
+- 노출 시기가 중요: 태아기, 영유아기, 사춘기에 더 민감
+- 비단조 용량-반응: 양이 많다고 영향이 항상 더 큰 것은 아님, 기존 독성 평가로 판단하기 어려움
+
+4. 대표 물질
+- 비스페놀A(BPA): 폴리카보네이트 플라스틱, 캔 내부 코팅, 감열 영수증 / 에스트로겐 유사 작용
+- 프탈레이트: PVC를 부드럽게 하는 가소제, 향료, 비닐 / 어린이용품 사용 제한
+- 다이옥신: 쓰레기 소각, 연소 부산물 / 동물성 지방 식품에 축적, 독성 매우 강함
+- PCB(폴리염화비페닐): 과거 변압기 절연유 / 생산 금지, 지금도 환경에 잔류
+- DDT 등 유기염소계 농약: 과거 살충제 / 맹금류 알껍데기가 얇아지는 원인
+- 노닐페놀: 계면활성제(세제) 분해산물 / 하천 물고기에 영향
+- 트리부틸주석(TBT): 선박 바닥 방오 페인트 / 암컷 고둥에 수컷 생식기가 생기는 임포섹스
+- 파라벤: 화장품, 의약품 보존제 / 약한 에스트로겐 작용
+- 과불화화합물(PFAS): 코팅 프라이팬, 방수 섬유, 식품 포장지 / 거의 분해되지 않아 '영원한 화학물질'
+
+5. 건강 영향 (연관성 보고, 인과관계는 연구 중인 경우가 많음)
+- 생식: 정자 수 감소, 생식기 기형, 성조숙증
+- 갑상선 기능 이상
+- 대사: 비만, 당뇨 위험 증가 → 일부 물질을 오비소젠(obesogen)이라 부름
+- 신경 발달: 태아기 노출과 아동 행동, 인지 발달의 관련성
+- 호르몬 관련 암: 유방암, 전립선암 등과의 관련성
+
+6. 생태계 영향
+- 하수처리장 하류 수컷 물고기에서 암컷 단백질(비텔로제닌)이 생기는 암컷화
+- 미국 플로리다 아폽카 호수 농약 유출 뒤 악어 생식기 이상
+- DDT로 맹금류 알껍데기가 얇아져 개체 수 감소
+
+7. 노출 경로
+- 음식 (가장 큰 비중): 지방 많은 동물성 식품의 다이옥신, PCB / 포장재와 용기에서 녹아 나오는 물질
+- 피부: 화장품, 로션, 영수증
+- 호흡: 실내 먼지, 연소 가스
+
+8. 생활 속에서 줄이는 법
+- 플라스틱 용기를 전자레인지에 데우거나 뜨거운 음식 담지 않기 → 유리, 스테인리스 용기
+- 랩이 음식에 닿은 채로 가열하지 않기
+- 캔 식품, 가공식품 줄이기
+- 육류는 기름 부위 떼고, 생선은 여러 종류를 골고루
+- 영수증은 필요할 때만 받고, 만진 뒤 손 씻기
+- 자주 환기하고 물걸레 청소로 실내 먼지 줄이기
+- 향이 강한 제품 줄이고 무향 제품 고르기
+
+9. 관련 규제
+- 스톡홀름 협약(2001년 채택): 잔류성 유기오염물질(POPs) 국제적 금지, 제한 / 다이옥신, PCB, DDT 포함
+- 우리나라: 젖병에 비스페놀A 사용 금지, 어린이용품 프탈레이트 함량 제한
+
+※ 시험 전 체크
+- 작용 방식 3가지: 모방, 차단, 교란
+- 먹이사슬 따라 농도 증가 = 생물농축
+- 고둥 임포섹스 = TBT
+- 다이옥신 주된 노출 경로 = 음식(동물성 지방)
+- BPA 줄이기: 플라스틱 가열 금지, 캔 식품 줄이기, 영수증 덜 만지기` };
+  let lastWork = -1;
+  function pickWork() {
+    let i;
+    do { i = Math.floor(Math.random() * WORKS.length); } while (WORKS.length > 1 && i === lastWork);
+    lastWork = i;
+    return WORKS[i];
+  }
+  const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+  const isHangul = ch => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171; };
+  // IME-like composition stages: ㅈ → 주 → 죽
+  function stages(ch) {
+    if (!isHangul(ch)) return [ch];
+    const c = ch.charCodeAt(0) - 0xAC00, cho = Math.floor(c / 588), jung = Math.floor((c % 588) / 28), jong = c % 28;
+    const cv = String.fromCharCode(0xAC00 + cho * 588 + jung * 28);
+    return jong ? [CHO[cho], cv, ch] : [CHO[cho], ch];
+  }
+  const typo = ch => {
+    const c = ch.charCodeAt(0) - 0xAC00, cho = Math.floor(c / 588), jong = c % 28;
+    let jung = Math.floor((c % 588) / 28), j2 = jung;
+    while (j2 === jung) j2 = Math.floor(Math.random() * 21);
+    return String.fromCharCode(0xAC00 + cho * 588 + j2 * 28 + jong);
+  };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  let playing = false;
+  let pace = 1;   // <1 types faster (used for the long note)
+  const sleep = ms => new Promise(r => setTimeout(r, ms * pace));
+
+  function show(field, text) {
+    field.value = text;
+    field.setSelectionRange(text.length, text.length);
+    if (field === bodyEl) bodyEl.scrollTop = bodyEl.scrollHeight;
+    onInput();
+  }
+  async function typeInto(field, text, prefix = "") {
+    let base = prefix;
+    for (const ch of text) {
+      if (!playing) return false;
+      if (isHangul(ch) && Math.random() < 0.035) {         // slip, notice, erase
+        const wrong = stages(typo(ch));
+        for (const s of wrong) { show(field, base + s); await sleep(rand(60, 120)); }
+        await sleep(rand(250, 500));
+        for (const s of wrong.slice(0, -1).reverse()) { if (!playing) return false; show(field, base + s); await sleep(rand(70, 110)); }
+        show(field, base); await sleep(rand(120, 220));
+      }
+      for (const s of stages(ch)) {
+        if (!playing) return false;
+        show(field, base + s);
+        await sleep(rand(55, 130));
+      }
+      base += ch;
+      if (ch === "\n") await sleep(base.endsWith("\n\n") ? 1300 : rand(550, 900));
+      else if (ch === "," || ch === ".") await sleep(rand(300, 500));
+      else if (ch === " ") await sleep(rand(40, 140));
+      if (Math.random() < 0.02) await sleep(rand(400, 900)); // hesitate
+    }
+    return true;
+  }
+  function setPlaying(on) {
+    playing = on;
+    for (const [id, label] of [["typeBtn", "▶ 랜덤 작품"], ["typeHereBtn", "▶ 여기에 랜덤 작품"], ["nutriBtn", "▶ 영양 노트"], ["nutriHereBtn", "▶ 여기에 영양 노트"], ["edcBtn", "▶ 환경호르몬 노트"], ["edcHereBtn", "▶ 여기에 환경호르몬 노트"]]) {
+      $(id).setAttribute("aria-pressed", on ? "true" : "false");
+      $(id).textContent = on ? "■ 멈춤" : label;
+    }
+    app.classList.toggle("typing", on);
+  }
+  async function play(source, intoCurrent) {
+    if (playing) { setPlaying(false); setStatus("타이핑을 멈췄어요"); return; }
+    const w = source();
+    pace = w.pace || 1;
+    const m = intoCurrent && memos.find(x => x.id === currentId);
+    const heading = w.author ? `「${w.title}」 - ${w.author}` : `[${w.title}]`;
+    setPlaying(true);
+    setStatus(w.author ? `「${w.title}」 ${w.author}` : w.title);
+    if (m) {
+      // append to the open memo: a heading line, then the text
+      let prefix = bodyEl.value.replace(/\s+$/, "");
+      if (prefix) prefix += "\n\n";
+      bodyEl.focus();
+      await sleep(400);
+      if (!(await typeInto(bodyEl, `${heading}\n\n${w.text}`, prefix))) return;
+    } else {
+      newMemo();
+      setPlaying(true);
+      await sleep(500);
+      titleEl.focus();
+      if (!(await typeInto(titleEl, w.author ? `${w.title} - ${w.author}` : w.title))) return;
+      await sleep(600);
+      bodyEl.focus();
+      if (!(await typeInto(bodyEl, w.text))) return;
+    }
+    setPlaying(false);
+    setStatus(`${w.author ? `「${w.title}」` : w.title} 다 쳤어요`);
+    flush();
+  }
+  $("typeBtn").addEventListener("click", () => play(pickWork, false));
+  $("typeHereBtn").addEventListener("click", () => play(pickWork, true));
+  $("nutriBtn").addEventListener("click", () => play(() => NUTRITION, false));
+  $("nutriHereBtn").addEventListener("click", () => play(() => NUTRITION, true));
+  $("edcBtn").addEventListener("click", () => play(() => EDC, false));
+  $("edcHereBtn").addEventListener("click", () => play(() => EDC, true));
+  for (const el of [titleEl, bodyEl]) el.addEventListener("keydown", () => { if (playing) { setPlaying(false); setStatus("타이핑을 멈췄어요"); } });
+  $("backBtn").addEventListener("click", () => setPlaying(false));
+  listEl.addEventListener("click", () => setPlaying(false), true);
+
+  // ---- storage: account db when available, this browser otherwise ----
+  const LS = "memo-pad-v1";
+  function localStore() {
+    try { memos = JSON.parse(localStorage.getItem(LS) || "[]"); } catch (e) { memos = []; }
+    const write = () => { try { localStorage.setItem(LS, JSON.stringify(memos)); } catch (e) {} };
+    return { save: async () => write(), remove: async () => write() };
+  }
+  function showNote(t) { $("note").textContent = t; $("note").hidden = false; }
+
+  renderList(); renderEditor();
+
+  async function boot() {
+    const db = window.claude ? await window.claude.use("db") : null;
+    const user = db ? await window.claude.use("user") : null;
+    const uid = user ? await user.id() : null;
+    if (!db || !uid) {
+      store = localStore();
+      showNote("이 브라우저에만 저장돼요.");
+      renderList(); renderEditor(); runSave();
+      return;
+    }
+    const col = db.collection("data/users/" + uid);
+    store = {
+      save: m => col.doc(m.id).set({ title: m.title, body: m.body, updated: m.updated }),
+      remove: id => col.doc(id).delete(),
+    };
+    const loadTimer = setTimeout(() => showNote("저장소에 연결하는 중이에요. 잠시만 기다려 주세요."), 10000);
+    col.onSnapshot(snap => {
+      if (!snap.metadata.fromCache) { clearTimeout(loadTimer); $("note").hidden = true; }
+      const remote = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const local = memos.filter(m => (pending && pending.id === m.id) || (m.id === currentId && !remote.some(r => r.id === m.id)));
+      const merged = remote.map(r => {
+        const l = memos.find(x => x.id === r.id);
+        return l && l.updated > r.updated ? l : { title: "", body: "", ...r };
+      });
+      for (const l of local) if (!merged.some(r => r.id === l.id)) merged.push(l);
+      memos = merged;
+      renderList(); renderEditor();
+    }, () => { clearTimeout(loadTimer); showNote("저장소에 연결하지 못했어요. 페이지를 새로 열어 주세요."); });
+    runSave();
+  }
+  boot();
+})();
+</script>

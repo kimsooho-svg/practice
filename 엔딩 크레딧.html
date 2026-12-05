@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>엔딩 크레딧</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+And+White+Picture&family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: a convenience store at 3 a.m. Sticky sensor bar on top, a counter of price-tag cards, a tray at the bottom. Single dark look by choice. */
+:root {
+  --night: #121630;
+  --panel: #1a2042;
+  --line: #2d3666;
+  --mist: #9aa3c7;
+  --paper: #f5f6f2;
+  --paper-2: #dfe2e6;
+  --ink: #1b1e2c;
+  --ink-soft: #5a6176;
+  --moon: #ffd23f;
+  --item: #2f6fdb;
+  --device: #df4537;
+  --code: #f0ad1c;
+  --machine: #17a077;
+  --mod: #8a50ff;
+  --info: #7b8396;
+  --room: #3b4675;
+  --alarm: #ff4d4d;
+  --ok: #3ddc97;
+  --f-display: "Do Hyeon", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-mono: "Nanum Gothic Coding", ui-monospace, Menlo, monospace;
+  --f-hand: "Gaegu", "Apple SD Gothic Neo", cursive;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  background: radial-gradient(120% 60% at 50% -10%, rgba(255, 210, 63, .07), transparent 60%), var(--night);
+  color: var(--paper);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-bottom: 110px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--panel); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--moon); outline-offset: 2px; }
+
+/* ---------- top bar ---------- */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--panel); border-bottom: 1px solid var(--line); }
+.bar-in {
+  max-width: 1200px; margin: 0 auto; padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+.brand h1 { font-family: var(--f-display); font-weight: 400; font-size: 28px; margin: 0; color: var(--moon); letter-spacing: .02em; }
+.brand span { font-size: 12px; color: var(--mist); letter-spacing: .06em; }
+.sensor { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #ffb3b3; letter-spacing: .04em; }
+.sensor i { width: 9px; height: 9px; border-radius: 50%; background: var(--alarm); box-shadow: 0 0 10px var(--alarm); animation: pulse 1.4s ease-in-out infinite; }
+.sensor.ok { color: #b9f5d9; }
+.sensor.ok i { background: var(--ok); box-shadow: 0 0 10px var(--ok); animation: none; }
+@keyframes pulse { 50% { opacity: .3; } }
+.stat { font-family: var(--f-mono); font-size: 12px; color: var(--mist); }
+.stat b { color: var(--paper); }
+.gauge { display: flex; align-items: center; gap: 8px; }
+.gauge .lbl { font-size: 11px; color: var(--mist); letter-spacing: .08em; }
+#clock { font-family: var(--f-mono); font-weight: 700; font-size: 27px; color: var(--moon); font-variant-numeric: tabular-nums; min-width: 5ch; text-align: right; }
+#clock.low { color: var(--alarm); animation: pulse 1s steps(2) infinite; }
+#clock.over { color: var(--alarm); }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+.ghost:hover { border-color: var(--mist); }
+
+/* ---------- board ---------- */
+main {
+  position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding-block: 18px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--mist); margin-bottom: 16px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+#board { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; }
+
+/* ---------- card ---------- */
+.card {
+  --frame: var(--info);
+  position: relative; min-width: 0;
+  background: var(--paper); color: var(--ink);
+  border: 5px solid var(--frame); border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+  display: flex; flex-direction: column;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.t-item { --frame: var(--item); }
+.t-device { --frame: var(--device); }
+.t-code { --frame: var(--code); }
+.t-machine { --frame: var(--machine); }
+.t-mod { --frame: var(--mod); }
+.t-room { --frame: var(--room); }
+.t-goal { --frame: var(--machine); }
+.t-bonus { --frame: var(--moon); }
+.t-penalty { --frame: var(--alarm); }
+.card.pick { cursor: pointer; }
+.card.pick:hover { transform: translateY(-2px); }
+.card.sel { box-shadow: 0 0 0 4px var(--moon), 0 12px 26px rgba(0, 0, 0, .5); transform: translateY(-4px); }
+.card.fresh { animation: flip .55s ease both; }
+@keyframes flip { from { transform: perspective(800px) rotateY(80deg); opacity: .2; } to { transform: none; opacity: 1; } }
+.card.shake { animation: shake .4s ease; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.c-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px 6px; background: var(--frame); color: #fff; }
+.t-bonus .c-head, .t-code .c-head { color: var(--ink); }
+.c-num { font-family: var(--f-display); font-size: 30px; line-height: 1; }
+.c-kind { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.uv-mark { color: #fff; background: var(--mod); border-radius: 4px; padding: 0 6px; font-size: 13px; line-height: 20px; }
+.c-art { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--ink); line-height: 0; cursor: zoom-in; }
+.c-art svg { width: 100%; height: auto; display: block; }
+.zoom-pill { position: absolute; right: 6px; bottom: 6px; font-size: 11px; line-height: 1.5; color: #fff; background: rgba(0, 0, 0, .55); border-radius: 999px; padding: 1px 8px; }
+.c-body { padding: 10px 12px 4px; display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
+.c-body h3 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 21px; line-height: 1.2; text-wrap: balance; }
+.c-body p { margin: 0; font-size: 14px; }
+.note { font-family: var(--f-hand); font-size: 19px; line-height: 1.35; color: #1f3a8a; background: repeating-linear-gradient(to bottom, transparent 0 25px, rgba(47, 111, 219, .16) 25px 26px); }
+.note b { color: var(--device); }
+pre.mono { margin: 0; font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; background: #fff; border: 1px dashed var(--paper-2); border-radius: 4px; padding: 8px 10px; white-space: pre; overflow-x: auto; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--ink); border-radius: 999px; background: transparent; padding: 2px 10px 2px 3px; font-size: 13px; color: var(--ink); }
+.chip b { background: var(--moon); border-radius: 999px; min-width: 24px; padding: 0 5px; font-family: var(--f-mono); font-size: 12px; line-height: 20px; text-align: center; }
+.chip:hover:not(:disabled) { background: rgba(27, 30, 44, .07); }
+.chip:disabled { opacity: .4; cursor: default; text-decoration: line-through; }
+.c-foot { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px 10px; }
+.c-foot button { border: 1px solid var(--paper-2); background: #fff; color: var(--ink); border-radius: 6px; padding: 4px 10px; font-size: 13px; }
+.c-foot button:hover { border-color: var(--ink-soft); }
+.c-foot .primary { background: var(--code); border-color: var(--code); font-weight: 800; }
+.c-foot .primary.green { background: var(--machine); border-color: var(--machine); color: #fff; }
+.c-foot .hint-btn { margin-left: auto; }
+
+/* ---------- archive ---------- */
+.archive { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 12px; }
+.archive summary { cursor: pointer; font-size: 14px; color: var(--mist); }
+.archive summary b { color: var(--paper); font-family: var(--f-mono); }
+.gone-list { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+.gone-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px 4px 4px; font-size: 13px; }
+.gone-chip b { font-family: var(--f-mono); background: var(--line); border-radius: 4px; padding: 0 6px; }
+.empty { margin: 0; font-size: 13px; color: var(--mist); }
+
+/* ---------- tray ---------- */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(26, 32, 66, .97); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tray-in {
+  max-width: 1200px; margin: 0 auto; padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+}
+.flip-form { display: flex; gap: 6px; }
+#flipNum { width: 88px; font-family: var(--f-mono); font-size: 18px; font-weight: 700; text-align: center; background: var(--night); color: var(--moon); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.btn { border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 800; font-size: 14px; background: var(--paper); color: var(--ink); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.go { background: var(--moon); color: var(--ink); }
+.sel-info { flex: 1; min-width: 180px; font-size: 13px; color: var(--mist); }
+.sel-info b { color: var(--paper); }
+
+/* ---------- toast ---------- */
+#toast {
+  position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 78px); z-index: 60;
+  transform: translateX(-50%); max-width: min(92vw, 540px);
+  background: var(--paper); color: var(--ink); border-left: 6px solid var(--info);
+  padding: 10px 14px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); font-size: 14px;
+  opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+}
+#toast.on { opacity: 1; transform: translateX(-50%) translateY(4px); }
+#toast.bad { border-left-color: var(--device); }
+#toast.good { border-left-color: var(--machine); }
+#toast.warn { border-left-color: var(--alarm); background: #fff1f1; }
+
+/* ---------- overlays ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 50; background: rgba(8, 10, 24, .8); overflow-y: auto;
+  display: grid; place-items: center;
+  padding-block: 20px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet {
+  width: min(100%, 560px); background: var(--paper); color: var(--ink);
+  border-top: 8px solid var(--moon); border-radius: 12px; padding: 22px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .55); display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+.overlay.wide .sheet { width: min(100%, 860px); }
+.sheet h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 31px; line-height: 1.15; text-wrap: balance; }
+.sheet p { margin: 0; }
+.sheet ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.eyebrow { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; color: var(--ink-soft); }
+.small { font-size: 12px; color: var(--ink-soft); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+.row.between { justify-content: space-between; }
+.sheet .btn { background: var(--ink); color: var(--paper); }
+.sheet .btn.go { background: var(--moon); color: var(--ink); }
+.sheet .btn.plain { background: transparent; color: var(--ink); border: 1px solid var(--paper-2); }
+.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+.hint-step { background: #fff; border: 1px solid var(--paper-2); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.hint-step small { display: block; font-family: var(--f-mono); font-size: 11px; color: var(--ink-soft); letter-spacing: .1em; margin-bottom: 2px; }
+.view-card { max-width: 340px; margin: 0 auto; width: 100%; }
+.view-card .card { box-shadow: none; }
+
+/* keypad */
+.screen { font-family: var(--f-mono); font-weight: 700; font-size: 32px; letter-spacing: .3em; text-align: center; padding: 10px 0 10px .3em; border-radius: 8px; background: #10261d; color: #7ff0b8; font-variant-numeric: tabular-nums; }
+.screen.err { color: #ff8f80; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keys button { font-family: var(--f-mono); font-weight: 700; font-size: 22px; padding: 10px 0; border-radius: 8px; border: 1px solid var(--paper-2); background: #fff; color: var(--ink); }
+.keys button:hover { background: #f1f3f6; }
+.keys .ok { background: var(--code); border-color: var(--code); }
+
+/* zoom + cctv */
+.lb-stage, .cctv-stage { --z: 1; overflow: auto; max-height: 68vh; border-radius: 8px; background: var(--ink); line-height: 0; }
+.lb-stage svg, .cctv-stage svg { width: calc(var(--z) * 100%); height: auto; display: block; }
+.zoom-ctl { display: flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 13px; }
+.zoom-ctl .btn { padding: 6px 12px; }
+.cctv-ctrl { display: flex; align-items: center; gap: 8px; }
+.cctv-ctrl input { flex: 1; min-width: 0; accent-color: var(--machine); }
+.cctv-time { font-family: var(--f-mono); font-size: 22px; font-weight: 700; text-align: center; color: var(--machine); }
+
+/* result */
+.result-stars { font-size: 34px; color: var(--code); letter-spacing: .15em; }
+.score { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.score div { background: #fff; border: 1px solid var(--paper-2); border-radius: 8px; padding: 8px 4px; text-align: center; }
+.score b { display: block; font-family: var(--f-mono); font-size: 19px; font-variant-numeric: tabular-nums; }
+.score small { font-size: 11px; color: var(--ink-soft); }
+
+@media (max-width: 600px) {
+  .brand span, .stat { display: none; }
+  #clock { font-size: 22px; }
+  .sel-info { order: 3; flex-basis: 100%; }
+  .score { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* Overrides for 엔딩 크레딧: a velvet cinema at 2 a.m. inside a department store. Marquee gold on wine, ticket-white cards. */
+:root {
+  --night: #1a0f17;
+  --panel: #26141f;
+  --line: #45283b;
+  --mist: #c9adbd;
+  --moon: #f2c14e;
+  --room: #6b3a55;
+  --f-display: "Black And White Picture", "Apple SD Gothic Neo", "Malgun Gothic", serif;
+  --f-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-hand: "Nanum Pen Script", "Apple SD Gothic Neo", cursive;
+}
+body { background: radial-gradient(120% 50% at 50% -10%, rgba(242, 193, 78, .09), transparent 60%), var(--night); }
+.brand h1 { font-size: 30px; letter-spacing: .04em; }
+.c-num { font-family: var(--f-mono); font-weight: 700; font-size: 24px; }
+.c-body h3 { font-family: var(--f-body); font-weight: 900; font-size: 18px; }
+.note { font-size: 22px; line-height: 1.25; }
+.loc-pill { font-size: 12px; font-weight: 700; color: var(--night); background: var(--moon); border-radius: 999px; padding: 3px 10px; }
+.meters { display: flex; gap: 10px; font-family: var(--f-mono); font-size: 12px; color: var(--mist); }
+.meters b { color: #ff9b8f; font-variant-numeric: tabular-nums; }
+.c-loc { font-size: 10px; font-weight: 700; letter-spacing: .06em; opacity: .85; }
+.carry { font-size: 10px; font-weight: 800; background: rgba(255, 255, 255, .25); border-radius: 4px; padding: 0 5px; }
+.c-foot .force { background: #fff0ee; border-color: #f3b5ad; color: #a3261a; }
+.c-foot .force.armed { background: var(--device); border-color: var(--device); color: #fff; font-weight: 800; }
+.gone-group { padding-top: 12px; }
+.gone-group h4 { margin: 0 0 6px; font-size: 12px; color: var(--mist); font-weight: 700; letter-spacing: .06em; }
+.gone-group .row-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.machine-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.slot { display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; font-size: 12px; color: var(--ink-soft); }
+.slot select { font: inherit; font-size: 14px; padding: 6px; border-radius: 6px; border: 1px solid var(--paper-2); background: #fff; color: var(--ink); }
+.reels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.reels figure { margin: 0; background: var(--ink); border-radius: 8px; overflow: hidden; line-height: 0; }
+.reels figcaption { line-height: 1.4; font-size: 12px; color: var(--paper); padding: 4px; font-weight: 700; }
+.reels svg { width: 100%; height: auto; }
+.lever { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; border-radius: 8px; border: 1px solid var(--paper-2); background: #fff; color: var(--ink); font-weight: 800; }
+.lever .stick { width: 12px; height: 46px; border-radius: 6px; background: var(--ink-soft); position: relative; }
+.lever .stick::after { content: ""; position: absolute; left: -9px; width: 30px; height: 18px; border-radius: 6px; background: var(--device); top: 0; transition: top .2s ease; }
+.lever.down .stick::after { top: 28px; background: var(--machine); }
+.bill { width: 100%; border-collapse: collapse; font-family: var(--f-mono); font-size: 13px; background: #fff; color: var(--ink); }
+.bill td { padding: 6px 8px; border-bottom: 1px dashed var(--paper-2); }
+.bill td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.bill tr.total td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--ink); }
+.ending-tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: var(--ink); color: var(--moon); }
+.score { grid-template-columns: repeat(3, 1fr); }
+.credits-roll { height: min(58vh, 460px); overflow-y: auto; background: #060608; border-radius: 8px; color: #e8e8ee; text-align: center; padding: 0 12px; -webkit-overflow-scrolling: touch; }
+.cr-pad { height: min(44vh, 340px); }
+.cr { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; padding: 7px 0; font-size: 14px; }
+.cr span { text-align: right; color: #9a9aa6; }
+.cr b { text-align: left; font-weight: 700; }
+.cr.head { display: block; padding-top: 22px; font-weight: 900; letter-spacing: .14em; color: var(--moon); }
+.cr.cookie { opacity: .35; font-size: 12px; }
+.wide-range { width: 100%; accent-color: var(--moon); height: 32px; }
+.dial { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; }
+.fr-lbl { font-family: var(--f-mono); font-weight: 700; font-size: 15px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg button { min-height: 44px; border-radius: 8px; border: 1px solid var(--paper-2); background: #fff; color: var(--ink); font-weight: 800; }
+.seg button.on { background: var(--ink); color: var(--moon); border-color: var(--ink); }
+.tone-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tone { min-height: 72px; border-radius: 50%; aspect-ratio: 1; max-width: 120px; justify-self: center; width: 100%; border: 3px solid #333; background: #2a2a34; color: #ddd; font-family: var(--f-mono); font-weight: 700; font-size: 22px; transition: background .1s, box-shadow .1s; }
+.tone.lit { background: var(--moon); color: var(--ink); box-shadow: 0 0 24px var(--moon); }
+.tone-in { min-height: 22px; text-align: center; font-family: var(--f-mono); font-weight: 700; }
+.spot-stage { border-radius: 8px; overflow: hidden; background: #020203; line-height: 0; }
+.spot-stage svg { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.rules { display: grid; gap: 10px; font-size: 14px; line-height: 1.6; }
+.rules section { background: #fff; border: 1px solid var(--paper-2); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; }
+.rules h4 { margin: 0; font-size: 15px; font-weight: 900; color: #7a1f2e; }
+.rules p { margin: 0; }
+.rules .r-colors { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; }
+.r-chip { display: inline-block; border: 1.5px solid var(--ink); border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 700; background: #fff8e0; white-space: nowrap; }
+pre.mono { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.c-art { cursor: default; }
+.card.pick .c-art { cursor: pointer; }
+.zoom-pill { border: 0; cursor: zoom-in; font: inherit; font-size: 12px; font-weight: 700; padding: 4px 12px; background: rgba(0, 0, 0, .7); }
+.zoom-pill:hover { background: rgba(0, 0, 0, .9); }
+button, .chip, .card, select, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.slot select { font-size: 16px; }
+@media (hover: none) { .card.pick:hover { transform: none; } }
+
+/* ---------- phones ---------- */
+@media (max-width: 600px) {
+  body { padding-bottom: 128px; }
+  .bar-in { padding-block: 8px; gap: 6px 10px; }
+  .brand h1 { font-size: 22px; }
+  .gauge .lbl { font-size: 10px; }
+  #clock { font-size: 22px; min-width: 0; }
+  .meters { order: 3; font-size: 11px; gap: 8px; margin-right: auto; }
+  .ghost { order: 4; padding: 5px 10px; font-size: 12px; }
+  .loc-pill { display: inline-block; order: 2; font-size: 11px; padding: 2px 8px; }
+  .legend { display: none; }
+  main { padding-block: 12px; }
+  #board { gap: 14px; }
+  .c-body h3 { font-size: 17px; }
+  .chip { min-height: 34px; font-size: 14px; padding-right: 12px; }
+  .c-foot { gap: 8px; }
+  .c-foot button { min-height: 38px; padding: 6px 12px; font-size: 14px; }
+  .zoom-pill { font-size: 13px; padding: 7px 14px; right: 8px; bottom: 8px; }
+  .tray-in { padding-block: 10px; gap: 8px; }
+  .flip-form { flex: 1; }
+  #flipNum { width: 76px; min-height: 44px; }
+  .flip-form .btn, #combineBtn { min-height: 44px; }
+  .flip-form .btn { flex: 1; }
+  .sel-info { font-size: 12px; }
+  #toast { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 132px); font-size: 13px; }
+  #toast.on { transform: translateX(-50%) translateY(-4px); }
+  .overlay { padding-block: 12px; align-items: end; }
+  .sheet { padding: 18px 16px; gap: 10px; }
+  .sheet h2 { font-size: 25px; }
+  .keys button { padding: 14px 0; font-size: 24px; }
+  .screen { font-size: 28px; }
+  .lb-stage { max-height: 60vh; }
+  .reels { gap: 6px; }
+  .reels figcaption { font-size: 11px; }
+  .lever { padding: 14px 0; }
+  .score b { font-size: 16px; }
+  .row .btn { min-height: 44px; }
+}
+</style>
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand"><h1>엔딩 크레딧</h1><span>백화점 영화관 방탈출 · 하드</span></div>
+    <div class="loc-pill" id="locPill">8층 7관</div>
+    <div class="stat">힌트 <b id="hintCount">0</b> · 감점 <b id="penCount">0:00</b> · 보너스 <b id="bonusCount">+0:00</b></div>
+    <div class="meters"><span>손해 <b id="damage">₩0</b></span><span>경보 <b id="alarms">0</b></span></div>
+    <div class="gauge"><span class="lbl">경계 모드까지</span><span id="clock">90:00</span></div>
+    <button class="ghost" id="pauseBtn" type="button">일시정지</button>
+    <button class="ghost" id="rulesBtn" type="button">규칙</button>
+  </div>
+</header>
+
+<main>
+  <div class="legend" aria-label="카드 색 설명">
+    <span><i style="background:var(--item)"></i>파랑 · 물건</span>
+    <span><i style="background:var(--device)"></i>빨강 · 장치</span>
+    <span><i style="background:var(--code)"></i>노랑 · 코드</span>
+    <span><i style="background:var(--machine)"></i>초록 · 기계</span>
+    <span><i style="background:var(--info)"></i>회색 · 정보</span>
+    <span>그림을 누르면 크게 볼 수 있어요.</span>
+  </div>
+  <section id="board" aria-live="polite"></section>
+  <details class="archive" id="archive">
+    <summary>지난 카드 <b id="goneCount">0</b></summary>
+    <div id="goneList"></div>
+  </details>
+</main>
+
+<div class="tray">
+  <div class="tray-in">
+    <form class="flip-form" id="flipForm" autocomplete="off">
+      <input id="flipNum" inputmode="numeric" maxlength="3" placeholder="번호" aria-label="펼칠 카드 번호">
+      <button class="btn" type="submit">카드 펼치기</button>
+    </form>
+    <div class="sel-info" id="selInfo">조합할 카드 두 장을 고르세요.</div>
+    <button class="btn go" id="combineBtn" type="button" disabled>조합하기</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<div id="layer"></div>
+<script>
+(() => {
+/* ===== art helpers ===== */
+const ART = {};
+const svg = (body, h = 150, w = 240) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
+const MONO = "Nanum Gothic Coding,monospace", SANS = "Noto Sans KR,sans-serif", HAND = "Nanum Pen Script,cursive";
+const tag = (x, y, n) => `<g><circle cx="${x}" cy="${y}" r="9.5" fill="#f2c14e" stroke="#1b1e2c" stroke-width="1.5"/><text x="${x}" y="${y + 3.4}" text-anchor="middle" font-family="${MONO}" font-size="${String(n).length > 2 ? 7.5 : 9.5}" font-weight="700" fill="#1b1e2c">${n}</text></g>`;
+const txt = (x, y, s, size, fill, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
+const mid = (font, weight = 700) => `text-anchor="middle" font-family="${font}" font-weight="${weight}"`;
+const hid = (x, y, n, size, fill) => `<text x="${x}" y="${y}" font-family="${MONO}" font-size="${size}" font-weight="700" fill="${fill}">${n}</text>`;
+const WINE = "#3a1a2a", DARK = "#1f0f18", SEAT = "#7a1f2e", PAPER = "#f4f4f6";
+const door = (x, y, w, h, label, c = "#5a3a4a") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" fill="none" stroke="#2a1520"/>${label ? txt(x + w / 2, y + 12, label, 6, "#f4f4f6", mid(SANS)) : ""}`;
+const keyArt = (teeth, color, label) => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+<circle cx="64" cy="75" r="20" fill="none" stroke="#d9dde6" stroke-width="7"/>
+<rect x="82" y="70" width="110" height="10" fill="#d9dde6"/>
+${Array.from({ length: teeth }, (_, i) => `<rect x="${118 + i * 14}" y="80" width="8" height="${10 + (i % 2) * 5}" fill="#d9dde6"/>`).join("")}
+<g transform="rotate(-10 60 118)"><rect x="34" y="104" width="54" height="22" rx="3" fill="${color}"/>${txt(61, 119, label, 9, "#1b1e2c", mid(SANS))}</g>
+`);
+
+/* ===== 1막 · 8층 7관 ===== */
+ART.theater = () => svg(`
+<rect width="240" height="150" fill="${DARK}"/>
+<rect x="30" y="8" width="180" height="56" fill="#0b0b10" stroke="#4a2a3a"/>
+${[16, 24, 32, 40, 48].map((y, i) => `<rect x="${92 + (i % 2) * 6}" y="${y}" width="${56 - (i % 2) * 12}" height="3" fill="#8a8a96"/>`).join("")}
+${[0, 1, 2, 3, 4].map((r) => `<path d="M${18 + r * 4} ${82 + r * 14}q${102 - r * 4} ${-10} ${204 - r * 8} 0" fill="none" stroke="${SEAT}" stroke-width="9" stroke-dasharray="11 3"/>`).join("")}
+${txt(14, 126, "G", 7, "#f2c14e", mid(MONO))}
+<rect x="214" y="70" width="24" height="64" fill="#5a3a4a"/><rect x="216" y="62" width="20" height="7" fill="#17a077"/>${txt(226, 67.6, "EXIT", 5, "#fff", mid(MONO))}
+<rect x="2" y="40" width="22" height="30" fill="#e8e1d0"/><path d="M6 48h14M6 54h12M6 60h14" stroke="#7a1f2e" stroke-width="1.5"/>
+<rect x="40" y="128" width="22" height="16" fill="#3d6b8a"/><rect x="44" y="120" width="14" height="9" fill="#e8e1d0"/>
+${tag(120, 36, 22)}${tag(150, 118, 31)}${tag(13, 30, 13)}${tag(51, 112, 47)}${tag(226, 100, 40)}
+`);
+
+ART.seatArea = () => svg(`
+<rect width="240" height="150" fill="${DARK}"/>
+${[0, 1, 2].map((i) => `<g transform="translate(${14 + i * 76} 20)"><rect width="64" height="72" rx="10" fill="${SEAT}"/><rect x="6" y="76" width="52" height="16" rx="5" fill="#5e1622"/><rect x="18" y="6" width="28" height="11" rx="2" fill="#f2c14e"/>${txt(32, 14.5, ["G11", "G12", "G13"][i], 7, "#1b1e2c", mid(MONO))}</g>`).join("")}
+<path d="M110 66h28l-4 34h-20z" fill="#fff"/>${[0, 1, 2].map((i) => `<rect x="${112 + i * 9}" y="66" width="4" height="34" fill="#d63a3a"/>`).join("")}
+<rect x="36" y="58" width="20" height="34" rx="3" fill="#111"/><rect x="38" y="61" width="16" height="26" fill="#222"/>${txt(46, 76, "0%", 5, "#ff6b6b", mid(MONO))}
+<g transform="translate(176 122) rotate(-8)"><rect width="34" height="11" rx="3" fill="#1b1e2c"/><rect x="2" y="2" width="13" height="7" rx="2" fill="#d63a3a" opacity=".8"/><rect x="19" y="2" width="13" height="7" rx="2" fill="#2fc4d6" opacity=".8"/>${hid(15.5, 8.4, "3", 4.2, "#6b6b78")}</g>
+<rect x="64" y="104" width="40" height="18" fill="#f4f4f6" transform="rotate(6 84 113)"/>
+${tag(92, 132, 5)}
+`);
+
+ART.ticket = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+<g transform="rotate(-4 120 75)"><rect x="30" y="34" width="180" height="82" rx="6" fill="#f4f4f6"/><path d="M160 34v82" stroke="#c9adbd" stroke-dasharray="3 3"/>
+${txt(40, 54, "별빛시네마", 10, "#7a1f2e", `font-family="${SANS}" font-weight="900"`)}
+${txt(40, 72, "7관 · 마지막 정거장", 9, "#1b1e2c", `font-family="${SANS}" font-weight="700"`)}
+${txt(40, 88, "2026.12.12  23:10", 9, "#1b1e2c", `font-family="${MONO}" font-weight="700"`)}
+${txt(40, 104, "입장 23:00", 7, "#6b6b78", `font-family="${MONO}"`)}
+${txt(186, 82, "G-12", 13, "#7a1f2e", mid(MONO))}</g>
+`);
+
+ART.synopsis = () => svg(`
+<rect width="240" height="150" fill="#e8e1d0"/>
+<rect x="14" y="10" width="76" height="130" fill="#1b2340"/><circle cx="52" cy="50" r="16" fill="#f2c14e"/><path d="M14 112l38-30 38 30z" fill="#0d1226"/><path d="M20 126h64" stroke="#f4f4f6" stroke-width="2"/>
+${txt(52, 136, "마지막 정거장", 8, "#f4f4f6", mid(SANS))}
+${txt(100, 30, "〈마지막 정거장〉", 11, "#7a1f2e", `font-family="${SANS}" font-weight="900"`)}
+${txt(100, 48, "15세 · 128분", 9, "#1b1e2c", `font-family="${MONO}" font-weight="700"`)}
+${[64, 74, 84, 94].map((y) => `<rect x="100" y="${y}" width="${y % 20 ? 120 : 100}" height="3" fill="#a89a88"/>`).join("")}
+<rect x="100" y="110" width="128" height="26" fill="#7a1f2e"/>${txt(164, 127, "광고 후 약 10분 뒤 시작", 7.5, "#fff", mid(SANS))}
+`);
+
+ART.screen = () => svg(`
+<rect width="240" height="150" fill="#060608"/>
+${[["감독", "윤하람"], ["각본", "서도윤"], ["촬영", "민지호"], ["음악", "한서율"], ["편집", "조은재"], ["영사", "별빛시네마 7관"]].map(([a, b], i) => `${txt(112, 26 + i * 17, a, 7, "#9a9aa6", `text-anchor="end" font-family="${SANS}"`)}${txt(124, 26 + i * 17, b, 7, "#e8e8ee", `font-family="${SANS}" font-weight="700"`)}`).join("")}
+${txt(120, 134, "‖ 일시정지", 7, "#6b6b78", mid(MONO, 400))}
+${hid(206, 141, "77", 4.6, "#26262e")}
+`);
+
+ART.cart = () => svg(`
+<rect width="240" height="150" fill="${DARK}"/>
+<rect x="40" y="40" width="110" height="80" fill="#3d6b8a"/><rect x="40" y="120" width="110" height="5" fill="#2a4a60"/>
+<circle cx="56" cy="132" r="8" fill="#111"/><circle cx="134" cy="132" r="8" fill="#111"/>
+<path d="M150 50h38l-6 70h-26z" fill="#222"/><path d="M152 48q16-10 34 0" fill="none" stroke="#333" stroke-width="3"/>
+<g transform="rotate(16 178 58)"><rect x="168" y="50" width="20" height="14" fill="#e8e1d0"/>${hid(180, 60, "9", 5, "#a89a88")}</g>
+<rect x="58" y="10" width="54" height="66" fill="#e8e1d0"/><rect x="74" y="6" width="22" height="8" rx="2" fill="#888"/>
+${[24, 34, 44, 54, 64].map((y) => `<rect x="64" y="${y}" width="${y % 20 ? 40 : 30}" height="2.5" fill="#7a1f2e"/>`).join("")}
+`);
+
+ART.exitPad = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+${door(20, 10, 110, 140, "")}
+<rect x="28" y="2" width="40" height="10" fill="#17a077"/>${txt(48, 10, "EXIT", 7, "#fff", mid(MONO))}
+<rect x="96" y="60" width="26" height="40" rx="3" fill="#111"/>${[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => `<rect x="${99 + c * 7.5}" y="${66 + r * 8}" width="5.5" height="5.5" rx="1" fill="#555"/>`).join("")).join("")}
+<rect x="156" y="40" width="64" height="70" rx="4" fill="#df4537"/><rect x="164" y="50" width="48" height="40" rx="3" fill="#ffffff" opacity=".35"/><circle cx="188" cy="70" r="12" fill="#a3261a"/>
+${txt(188, 102, "비상시 깨고 누르시오", 6, "#fff", mid(SANS))}
+`);
+
+ART.glasses = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+<rect x="30" y="50" width="180" height="50" rx="12" fill="#1b1e2c"/>
+<rect x="44" y="58" width="68" height="34" rx="8" fill="#d63a3a" opacity=".85"/><rect x="128" y="58" width="68" height="34" rx="8" fill="#2fc4d6" opacity=".85"/>
+<path d="M30 70l-18 10M210 70l18 10" stroke="#1b1e2c" stroke-width="6"/>
+`);
+
+ART.scrap = () => svg(`
+<rect width="240" height="150" fill="${DARK}"/>
+<path d="M40 24h160l-8 20 10 18-12 22 8 20-10 22H40z" fill="#e8e1d0"/>
+${[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => `<rect x="${50 + c * 34}" y="${36 + r * 22}" width="30" height="18" fill="none" stroke="#a89a88"/>`).join("")).join("")}
+${txt(64, 48, "월", 9, "#1b1e2c", mid(HAND, 400))}${txt(98, 48, "화", 9, "#1b1e2c", mid(HAND, 400))}${txt(132, 48, "수", 9, "#1b1e2c", mid(HAND, 400))}
+`);
+
+ART.coffee = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+<path d="M90 36h60l-8 100h-44z" fill="#f4f4f6" opacity=".9"/><rect x="92" y="60" width="56" height="70" fill="#4a2a1a" opacity=".8"/><rect x="86" y="30" width="68" height="10" rx="3" fill="#1b1e2c"/>
+${txt(120, 100, "ICE", 12, "#f4f4f6", mid(MONO))}
+`);
+
+/* ===== 2막 · 영화관 로비 ===== */
+ART.lobby = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/><rect y="118" width="240" height="32" fill="#2a1520"/>
+<rect x="6" y="40" width="44" height="40" fill="#5a3a4a"/><rect x="4" y="76" width="48" height="8" fill="#7a5a6a"/>${txt(28, 36, "매표소", 7, "#f2c14e", mid(SANS))}
+<rect x="56" y="20" width="54" height="26" fill="#111"/>${[25, 32, 39].map((y) => `<rect x="60" y="${y}" width="46" height="3" fill="#f2c14e"/>`).join("")}
+<rect x="56" y="64" width="54" height="54" fill="#7a1f2e"/><rect x="54" y="60" width="58" height="6" fill="#9a3a4e"/>${txt(83, 90, "매점", 9, "#f2c14e", mid(SANS))}
+<rect x="114" y="56" width="10" height="62" fill="#4a2a3a"/>
+<rect x="128" y="24" width="20" height="94" fill="#8a6a7a"/><rect x="131" y="36" width="14" height="22" fill="#2fc4d6" opacity=".6"/><rect x="133" y="38" width="10" height="18" fill="#d63a3a" opacity=".5"/>${hid(140, 64, "51", 3.6, "#6a4a5a")}
+${door(154, 46, 26, 72, "영사실")}
+<rect x="184" y="64" width="20" height="54" fill="#3a2a35"/>${[70, 82, 94, 106].map((y) => `<rect x="186" y="${y}" width="16" height="2" fill="#8a6a7a"/>`).join("")}
+${door(208, 34, 30, 84, "화물용", "#6a6a76")}<rect x="232" y="70" width="4" height="7" fill="#17a077"/>
+${tag(28, 60, 18)}${tag(83, 102, 26)}${tag(167, 92, 34)}${tag(194, 56, 43)}${tag(223, 102, 60)}
+`);
+
+ART.booth = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+<rect x="0" y="80" width="240" height="70" fill="#5a3a4a"/><rect x="0" y="74" width="240" height="8" fill="#7a5a6a"/>
+<rect x="20" y="20" width="70" height="50" rx="3" fill="#111"/>${[30, 40, 50, 60].map((y) => `<rect x="26" y="${y}" width="58" height="3" fill="#f2c14e" opacity=".8"/>`).join("")}
+<rect x="104" y="30" width="40" height="30" rx="2" fill="#141827"/><rect x="104" y="60" width="40" height="10" fill="#333"/>
+<rect x="132" y="24" width="18" height="16" fill="#ffd23f" transform="rotate(8 141 32)"/>
+<rect x="160" y="92" width="56" height="48" rx="3" fill="#444"/><circle cx="196" cy="116" r="7" fill="#777"/><rect x="168" y="100" width="14" height="10" fill="#111"/>
+${tag(55, 14, 29)}${tag(176, 86, 65)}
+`);
+
+ART.timetable = () => svg(`
+<rect width="240" height="150" fill="#111"/>
+${txt(120, 18, "오늘의 상영 시간표", 9, "#f2c14e", mid(SANS))}
+${Array.from({ length: 8 }, (_, i) => `<rect x="20" y="${28 + i * 14}" width="200" height="10" fill="#1f1f28"/>`).join("")}
+`);
+
+const POSTER_TRUE = [8, 4, 6, 1, 9, 2, 5], POSTER_FAKE = [3, 7, 2, 5, 8, 1, 6];
+ART.poster3d = () => svg(`
+<rect width="240" height="150" fill="#f4f4f6"/>
+${txt(120, 22, "3D 상영관 안내", 11, "#1b1e2c", mid(SANS, 900))}
+${POSTER_TRUE.map((d, i) => { const x = 22 + i * 32; return `${txt(x + 8, 40, (i + 1) + "관", 7, "#6b6b78", mid(SANS))}${txt(x + 6, 92, POSTER_FAKE[i], 40, "#d63a3a", `text-anchor="middle" font-family="${MONO}" font-weight="700" opacity=".7"`)}${txt(x + 11, 95, d, 40, "#2fc4d6", `text-anchor="middle" font-family="${MONO}" font-weight="700" opacity=".7"`)}`; }).join("")}
+${txt(120, 130, "3D 안경을 착용하세요", 8, "#6b6b78", mid(SANS, 400))}
+`);
+
+ART.posterSeen = () => svg(`
+<rect width="240" height="150" fill="#9fd9e0"/>
+${txt(120, 22, "3D 상영관 안내", 11, "#1b1e2c", mid(SANS, 900))}
+${POSTER_TRUE.map((d, i) => { const x = 22 + i * 32; return `${txt(x + 8, 40, (i + 1) + "관", 7, "#1b1e2c", mid(SANS))}${txt(x + 8, 94, d, 40, "#0d3b44", mid(MONO))}`; }).join("")}
+`);
+
+ART.safe = () => svg(`
+<rect width="240" height="150" fill="#5a3a4a"/>
+<rect x="60" y="20" width="120" height="110" rx="6" fill="#444"/><rect x="70" y="30" width="100" height="90" rx="4" fill="#555"/>
+<rect x="86" y="44" width="40" height="14" fill="#0d1a14"/>${txt(106, 54, "----", 8, "#7ff0b8", mid(MONO))}
+${[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => `<rect x="${88 + c * 12}" y="${64 + r * 12}" width="9" height="9" rx="1.5" fill="#777"/>`).join("")).join("")}
+<rect x="146" y="60" width="8" height="34" rx="3" fill="#888"/>
+`);
+
+ART.safeOpen = () => svg(`
+<rect width="240" height="150" fill="#5a3a4a"/>
+<rect x="60" y="20" width="120" height="110" rx="6" fill="#222"/><path d="M60 20l-34 10v100l34 0z" fill="#555"/>
+<rect x="76" y="70" width="70" height="40" fill="#c9b37a"/>${txt(111, 94, "시재금", 8, "#5a4a2a", mid(SANS))}
+<rect x="96" y="36" width="50" height="30" rx="3" fill="#f4f4f6"/><rect x="100" y="40" width="14" height="10" fill="#7a1f2e"/>
+${tag(156, 40, 15)}
+`);
+
+ART.keycard = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+<rect x="50" y="30" width="140" height="90" rx="10" fill="#f4f4f6"/><rect x="50" y="30" width="140" height="24" rx="10" fill="#7a1f2e"/><rect x="50" y="44" width="140" height="10" fill="#7a1f2e"/>
+${txt(120, 47, "STAFF · 별빛시네마", 9, "#fff", mid(SANS))}
+<rect x="64" y="64" width="34" height="42" rx="3" fill="#c9adbd"/><rect x="110" y="70" width="64" height="5" fill="#a89a88"/><rect x="110" y="82" width="46" height="5" fill="#a89a88"/><rect x="150" y="96" width="26" height="16" rx="2" fill="#d4af37"/>
+`);
+
+ART.snack = () => svg(`
+<rect width="240" height="150" fill="#111"/>
+${[["팝콘 (L)", "6,000"], ["콤보 A", "11,500"], ["콤보 B", "14,000"]].map(([a, b], i) => `${txt(30 + i * 72, 34, a, 8, "#f4f4f6", `font-family="${SANS}" font-weight="700"`)}${txt(30 + i * 72, 48, b, 10, "#f2c14e", `font-family="${MONO}" font-weight="700"`)}`).join("")}
+${[["콜라 (M)", "3,000"], ["에이드", "4,500"], ["버터오징어", "5,500"]].map(([a, b], i) => `${txt(30 + i * 72, 78, a, 8, "#f4f4f6", `font-family="${SANS}" font-weight="700"`)}${txt(30 + i * 72, 92, b, 10, "#f2c14e", `font-family="${MONO}" font-weight="700"`)}`).join("")}
+<rect x="10" y="102" width="220" height="1" fill="#333"/>
+${[["나쵸", "9,500"], ["핫도그", "7,000"], ["츄러스", "6,500"]].map(([a, b], i) => `${txt(30 + i * 72, 122, a, 8, "#f4f4f6", `font-family="${SANS}" font-weight="700"`)}${txt(30 + i * 72, 136, b, 10, "#f2c14e", `font-family="${MONO}" font-weight="700"`)}`).join("")}
+${hid(86, 140, "95", 4, "#2a2a32")}
+`);
+
+ART.lostFound = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+<rect x="10" y="10" width="140" height="130" fill="#3a2a35"/>${[50, 95].map((y) => `<rect x="10" y="${y}" width="140" height="4" fill="#8a6a7a"/>`).join("")}
+${[0, 1, 2, 3].map((i) => `<rect x="${20 + i * 30}" y="16" width="8" height="34" rx="4" fill="${["#1b1e2c", "#2f6fdb", "#df4537", "#f4f4f6"][i]}"/>`).join("")}
+<rect x="24" y="62" width="40" height="30" fill="#1b1e2c"/><rect x="74" y="66" width="30" height="26" fill="#d9a43a"/>
+<rect x="30" y="102" width="90" height="30" fill="#e8e1d0"/>${[110, 118, 126].map((y) => `<rect x="36" y="${y}" width="76" height="2" fill="#a89a88"/>`).join("")}
+<rect x="160" y="20" width="70" height="4" fill="#8a6a7a"/>
+${[["#f2c14e", 6], ["#2f6fdb", 12], ["#df4537", 21]].map(([c, n], i) => `<g transform="translate(${170 + i * 22} 24)"><line x1="4" y1="0" x2="4" y2="16" stroke="#aaa"/><rect x="0" y="16" width="8" height="34" fill="#d9dde6"/><rect x="-2" y="50" width="12" height="10" fill="${c}"/></g>`).join("")}
+${tag(176, 104, 6)}${tag(198, 120, 12)}${tag(220, 104, 21)}
+`);
+ART.keyYellow = () => keyArt(3, "#f2c14e", "노랑");
+ART.keyBlue = () => keyArt(4, "#2f6fdb", "파랑");
+ART.keyRed = () => keyArt(5, "#df4537", "빨강");
+
+ART.projDoor = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>${door(60, 6, 120, 144, "")}
+<rect x="90" y="26" width="60" height="16" fill="#f4f4f6"/>${txt(120, 37.5, "영사실 · 관계자 외", 7, "#7a1f2e", mid(SANS))}
+<rect x="150" y="80" width="16" height="16" rx="3" fill="#c9a84a"/><path d="M152 80v-6a6 6 0 0 1 12 0v6" fill="none" stroke="#aaa" stroke-width="3"/>
+`);
+
+ART.projRoom = () => svg(`
+<rect width="240" height="150" fill="#16161c"/>
+<rect x="60" y="50" width="100" height="56" rx="6" fill="#3a3a46"/><circle cx="80" cy="40" r="22" fill="none" stroke="#6b6b78" stroke-width="5"/><circle cx="140" cy="40" r="22" fill="none" stroke="#6b6b78" stroke-width="5"/>
+<path d="M160 78l70-30v60z" fill="#f2c14e" opacity=".15"/><rect x="70" y="110" width="80" height="34" fill="#2a2a34"/>
+${[0, 1, 2].map((i) => `<circle cx="${28 + i * 0}" cy="${60 + i * 28}" r="12" fill="#2a2a34" stroke="#6b6b78" stroke-width="3"/>`).join("")}
+<rect x="176" y="112" width="52" height="30" fill="#e8e1d0"/>${[120, 128, 136].map((y) => `<rect x="182" y="${y}" width="40" height="2" fill="#a89a88"/>`).join("")}
+${tag(110, 78, 57)}
+`);
+
+const reel = (body, bg = "#0b0b10") => svg(`<rect width="240" height="150" fill="${bg}"/><rect x="6" y="6" width="228" height="138" fill="none" stroke="#555" stroke-dasharray="6 4"/>${body}`);
+ART.reelStation = () => reel(`<rect x="70" y="40" width="100" height="40" rx="4" fill="#2f6fdb"/>${txt(120, 66, "종착역", 16, "#fff", mid(SANS, 900))}<rect x="116" y="80" width="8" height="50" fill="#888"/><path d="M60 130h120" stroke="#f2c14e" stroke-width="2"/>`);
+ART.reelTrain = () => reel(`<rect x="30" y="64" width="150" height="40" rx="6" fill="#d9dde6"/>${[0, 1, 2, 3].map((i) => `<rect x="${42 + i * 32}" y="72" width="22" height="14" fill="#1b2340"/>`).join("")}<path d="M184 84h40M190 74h30M192 94h26" stroke="#888" stroke-width="2"/><path d="M20 112h200" stroke="#6b6b78" stroke-width="3"/>`);
+ART.reelSteps = () => reel(`<path d="M20 120h200M20 136h200" stroke="#6b6b78" stroke-width="3"/>${[0, 1, 2, 3, 4].map((i) => `<ellipse cx="${50 + i * 36}" cy="${i % 2 ? 98 : 84}" rx="7" ry="11" fill="#d9dde6"/>`).join("")}<circle cx="200" cy="30" r="10" fill="#f2c14e" opacity=".7"/>`);
+ART.projector = () => svg(`
+<rect width="240" height="150" fill="#16161c"/>
+<rect x="40" y="66" width="120" height="54" rx="6" fill="#3a3a46"/>
+${[0, 1, 2].map((i) => `<circle cx="${62 + i * 38}" cy="44" r="18" fill="#2a2a34" stroke="#6b6b78" stroke-width="3"/>${txt(62 + i * 38, 48, ["?", "?", "?"][i], 12, "#f2c14e", mid(MONO))}`).join("")}
+<path d="M160 92l76-30v60z" fill="#f2c14e" opacity=".12"/>
+`);
+ART.frame = () => svg(`
+<rect width="240" height="150" fill="#111"/>
+${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="${10 + i * 32}" y="6" width="18" height="10" rx="2" fill="#333"/><rect x="${10 + i * 32}" y="134" width="18" height="10" rx="2" fill="#333"/>`).join("")}
+<rect x="20" y="24" width="200" height="102" fill="#2a2a34"/>
+<rect x="60" y="34" width="70" height="86" fill="#6a6a76"/>${txt(95, 50, "화물용", 8, "#fff", mid(SANS))}
+<rect x="140" y="50" width="40" height="56" rx="3" fill="#1b1e2c"/><rect x="146" y="58" width="28" height="12" fill="#0d1a14"/>${txt(160, 67, "B1", 8, "#7ff0b8", mid(MONO))}
+<rect x="146" y="80" width="30" height="20" fill="#ffd23f" transform="rotate(-6 161 90)"/>${txt(161, 94, "야간 37", 7, "#1b1e2c", `text-anchor="middle" font-family="${HAND}" transform="rotate(-6 161 90)"`)}
+`);
+ART.freightEV = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+<rect x="50" y="10" width="120" height="140" fill="#6a6a76"/><line x1="110" y1="10" x2="110" y2="150" stroke="#4a4a56" stroke-width="2"/>
+${txt(110, 26, "화물용 · 직원 전용", 8, "#fff", mid(SANS))}
+<rect x="182" y="50" width="34" height="60" rx="3" fill="#1b1e2c"/><rect x="188" y="58" width="22" height="14" rx="2" fill="#333"/><circle cx="199" cy="84" r="3" fill="#ff4d4d"/>
+${txt(199, 100, "카드", 6, "#aaa", mid(SANS, 400))}
+`);
+ART.evPanel = () => svg(`
+<rect width="240" height="150" fill="#6a6a76"/>
+<rect x="70" y="14" width="100" height="126" rx="6" fill="#1b1e2c"/>
+<rect x="84" y="24" width="72" height="20" fill="#0d1a14"/>${txt(120, 38, "NIGHT  __", 9, "#7ff0b8", mid(MONO))}
+${["8", "1", "B1", "B2"].map((s, i) => `<circle cx="${100 + (i % 2) * 40}" cy="${66 + Math.floor(i / 2) * 26}" r="10" fill="#333"/>${txt(100 + (i % 2) * 40, 69.5 + Math.floor(i / 2) * 26, s, 8, "#ddd", mid(MONO))}`).join("")}
+<rect x="88" y="110" width="64" height="20" rx="3" fill="#333"/>${txt(120, 124, "0 - 9", 8, "#aaa", mid(MONO, 400))}
+`);
+ART.staffDoor = () => svg(`
+<rect width="240" height="150" fill="${WINE}"/>
+<rect x="70" y="10" width="100" height="140" fill="#4a2a3a"/><rect x="72" y="12" width="96" height="136" fill="none" stroke="#3a1a2a"/>
+<rect x="92" y="40" width="56" height="20" fill="#f4f4f6"/>${txt(120, 50, "관계자 외", 7, "#df4537", mid(SANS))}${txt(120, 57.5, "출입금지", 7, "#df4537", mid(SANS))}
+<rect x="148" y="80" width="14" height="22" rx="2" fill="#111"/>
+`);
+/* ===== 숨은 장소 · 직원 휴게실 ===== */
+const locker = (n, color) => `<rect x="0" y="0" width="34" height="96" fill="${color}"/>${[10, 14, 18].map((y) => `<rect x="8" y="${y}" width="18" height="2" fill="#00000033"/>`).join("")}<rect x="9" y="30" width="16" height="10" fill="#f4f4f6"/>${txt(17, 38, n, 7, "#1b1e2c", mid(MONO))}<rect x="26" y="50" width="3" height="10" fill="#333"/>`;
+ART.breakRoom = () => svg(`
+<rect width="240" height="150" fill="#4a5a52"/><rect y="118" width="240" height="32" fill="#33403a"/>
+<rect x="10" y="20" width="44" height="98" rx="3" fill="#e9edf5"/><rect x="10" y="62" width="44" height="2" fill="#b9bfcc"/><rect x="46" y="34" width="3" height="16" fill="#999"/>
+<circle cx="22" cy="30" r="3" fill="#df4537"/><rect x="30" y="42" width="8" height="6" fill="#f2c14e"/>${hid(31, 47, "98", 3.4, "#a07c10")}
+<rect x="66" y="80" width="70" height="8" fill="#8d7c64"/><rect x="70" y="88" width="4" height="30" fill="#5f5243"/><rect x="128" y="88" width="4" height="30" fill="#5f5243"/>
+<rect x="84" y="70" width="12" height="10" fill="#f4f4f6"/><rect x="104" y="72" width="16" height="8" fill="#df4537"/>
+<rect x="70" y="16" width="56" height="40" fill="#c8a878"/>${[24, 32, 40].map((y) => `<rect x="76" y="${y}" width="${y % 16 ? 40 : 30}" height="3" fill="#f4f4f6"/>`).join("")}
+<g transform="translate(150 22)">${locker("7", "#7a8a9a")}</g><g transform="translate(188 22)">${locker("8", "#7a8a9a")}</g>
+${tag(98, 12, 91)}${tag(167, 132, 92)}${tag(205, 132, 93)}
+`);
+ART.notice = () => svg(`
+<rect width="240" height="150" fill="#c8a878"/>
+<rect x="30" y="16" width="120" height="118" fill="#f4f4f6" transform="rotate(-2 90 75)"/>
+${[34, 46, 58, 70, 82, 94, 106].map((y) => `<rect x="42" y="${y}" width="${y % 24 ? 92 : 70}" height="3" fill="#888"/>`).join("")}
+<rect x="160" y="30" width="60" height="60" fill="#ffd23f" transform="rotate(5 190 60)"/>
+<circle cx="90" cy="18" r="4" fill="#df4537"/><circle cx="190" cy="32" r="4" fill="#2f6fdb"/>
+`);
+ART.locker7 = () => svg(`<rect width="240" height="150" fill="#4a5a52"/><g transform="translate(70 20) scale(1.2)">${locker("7", "#7a8a9a")}</g><path d="M111 20h40v115h-40z" fill="#2a3530"/><rect x="118" y="80" width="26" height="14" rx="2" fill="#c9a84a"/><circle cx="124" cy="87" r="3" fill="none" stroke="#333"/>${tag(170, 87, 8)}`);
+ART.locker8 = () => svg(`<rect width="240" height="150" fill="#3a0e14"/><g transform="translate(100 20) scale(1.2)">${locker("8", "#7a8a9a")}</g><circle cx="60" cy="40" r="20" fill="#ff4d4d" opacity=".4"/>${txt(60, 47, "!", 22, "#fff", mid(SANS, 900))}`);
+ART.energy = () => svg(`<rect width="240" height="150" fill="#4a5a52"/>${[0, 1, 2].map((i) => `<rect x="${60 + i * 44}" y="${30 + (i % 2) * 8}" width="34" height="90" rx="6" fill="${["#17a077", "#2f6fdb", "#f2c14e"][i]}"/><rect x="${64 + i * 44}" y="${60 + (i % 2) * 8}" width="26" height="20" fill="#fff" opacity=".85"/>`).join("")}${txt(120, 140, "직원용 · 마음껏", 9, "#f4f4f6", mid(SANS))}`);
+ART.masterKey = () => keyArt(6, "#d4af37", "MASTER");
+
+/* ===== 3막 · B1 하역장 ===== */
+ART.dock = () => svg(`
+<rect width="240" height="150" fill="#2f3339"/><rect y="112" width="240" height="38" fill="#24272c"/>
+${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${i * 44} 150l20-38" stroke="#f2c14e" stroke-width="6" opacity=".5"/>`).join("")}
+<rect x="10" y="10" width="110" height="80" fill="#55595f"/>${Array.from({ length: 12 }, (_, i) => `<line x1="10" y1="${16 + i * 6.5}" x2="120" y2="${16 + i * 6.5}" stroke="#44484e"/>`).join("")}
+<rect x="130" y="56" width="16" height="22" fill="#e8e1d0"/>
+<rect x="152" y="40" width="30" height="34" rx="3" fill="#1b1e2c"/><rect x="160" y="48" width="14" height="6" fill="#333"/>
+<path d="M28 108h46v-20h-14l-8-22h-14z" fill="#f2c14e"/><rect x="74" y="64" width="4" height="48" fill="#555"/><circle cx="38" cy="112" r="6" fill="#111"/><circle cx="64" cy="112" r="6" fill="#111"/>
+${door(196, 30, 38, 82, "B2 계단", "#4a4e56")}<rect x="224" y="70" width="6" height="10" fill="#111"/>
+<rect x="150" y="86" width="20" height="10" rx="2" fill="#df4537"/><rect x="168" y="84" width="6" height="14" rx="1" fill="#333"/>
+${tag(138, 50, 61)}${tag(167, 30, 66)}${tag(50, 60, 68)}${tag(215, 102, 79)}${tag(160, 108, 17)}
+`);
+ART.forklift = () => svg(`
+<rect width="240" height="150" fill="#2f3339"/>
+<path d="M30 120h120v-44h-30l-16-46h-40z" fill="#f2c14e"/><rect x="150" y="20" width="8" height="110" fill="#555"/><rect x="158" y="112" width="60" height="6" fill="#555"/>
+<rect x="74" y="44" width="34" height="34" rx="4" fill="#1b1e2c"/><rect x="86" y="56" width="10" height="18" rx="2" fill="#2a2a2a"/>${hid(97, 74, "59", 3.8, "#3d3d3d")}
+<circle cx="56" cy="124" r="14" fill="#111"/><circle cx="126" cy="124" r="14" fill="#111"/>
+`);
+ART.radio = () => svg(`<rect width="240" height="150" fill="#2f3339"/><rect x="96" y="30" width="48" height="104" rx="8" fill="#1b1e2c"/><rect x="110" y="6" width="8" height="28" fill="#333"/><rect x="104" y="46" width="32" height="22" fill="#2a3a30"/>${txt(120, 61, "--", 9, "#3a5a40", mid(MONO))}${[0, 1, 2].map((i) => `<rect x="104" y="${80 + i * 10}" width="32" height="5" fill="#333"/>`).join("")}`);
+ART.charger = () => svg(`<rect width="240" height="150" fill="#2f3339"/><rect x="60" y="80" width="120" height="40" rx="6" fill="#1b1e2c"/><rect x="100" y="66" width="40" height="20" rx="3" fill="#333"/><circle cx="160" cy="100" r="4" fill="#ff4d4d"/>${txt(120, 140, "충전 거치대 · 비어 있음", 8, "#aaa", mid(SANS, 400))}`);
+ART.radioOn = () => svg(`<rect width="240" height="150" fill="#2f3339"/><rect x="96" y="30" width="48" height="104" rx="8" fill="#1b1e2c"/><rect x="110" y="6" width="8" height="28" fill="#333"/><rect x="104" y="46" width="32" height="22" fill="#2a3a30"/>${txt(120, 61, "CH 4", 8, "#7ff0b8", mid(MONO))}<g fill="none" stroke="#7ff0b8" stroke-width="2"><path d="M156 50q10 14 0 28"/><path d="M166 42q18 22 0 44"/></g>`);
+ART.invoices = () => svg(`
+<rect width="240" height="150" fill="#55595f"/>
+<g transform="rotate(-5 70 75)"><rect x="20" y="20" width="96" height="116" fill="#f4f4f6"/>${txt(68, 38, "납품 송장", 9, "#1b1e2c", mid(SANS))}${[52, 64, 76, 88].map((y) => `<rect x="28" y="${y}" width="80" height="3" fill="#bbb"/>`).join("")}</g>
+<g transform="rotate(4 172 75)"><rect x="124" y="18" width="96" height="116" fill="#fffbe8"/>${txt(172, 36, "납품 송장", 9, "#1b1e2c", mid(SANS))}${[50, 62, 74, 86].map((y) => `<rect x="132" y="${y}" width="80" height="3" fill="#bbb"/>`).join("")}</g>
+`);
+ART.b2door = () => svg(`<rect width="240" height="150" fill="#2f3339"/>${door(60, 6, 120, 144, "", "#4a4e56")}<rect x="86" y="22" width="68" height="16" fill="#f2c14e"/>${txt(120, 33.5, "B2 비상계단", 8, "#1b1e2c", mid(SANS))}<rect x="150" y="66" width="22" height="34" rx="2" fill="#111"/>${[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => `<rect x="${152 + c * 6.5}" y="${70 + r * 7}" width="4.5" height="4.5" fill="#555"/>`).join("")).join("")}${[30, 118].map((y) => `<rect x="62" y="${y}" width="8" height="14" fill="#777"/>`).join("")}`);
+
+/* ===== 3막 · B2 방재센터 ===== */
+ART.secRoom = () => svg(`
+<rect width="240" height="150" fill="#1d2430"/><rect y="112" width="240" height="38" fill="#161b24"/>
+<rect x="20" y="10" width="140" height="64" fill="#0b0f16"/>${Array.from({ length: 8 }, (_, i) => `<rect x="${24 + (i % 4) * 34}" y="${14 + Math.floor(i / 4) * 30}" width="30" height="26" fill="${i === 3 ? "#1d3b2f" : "#22303a"}"/>`).join("")}
+<rect x="10" y="84" width="160" height="28" fill="#2a3440"/><rect x="60" y="74" width="60" height="12" fill="#3a4a5a"/>
+<rect x="36" y="92" width="30" height="12" fill="#3a4a5a"/><rect x="40" y="94" width="22" height="2" fill="#5a6a7a"/>${hid(44, 103, "103", 3.6, "#4a5a6a")}
+<rect x="178" y="30" width="54" height="74" rx="3" fill="#8a93ad"/><rect x="184" y="36" width="42" height="62" fill="#c9d4e6" opacity=".5"/>${[0, 1, 2].map((r) => [0, 1, 2].map((c) => `<circle cx="${192 + c * 13}" cy="${48 + r * 18}" r="2" fill="#555"/>`).join("")).join("")}
+<rect x="200" y="112" width="34" height="30" fill="#e8e1d0"/>
+${tag(90, 8, 105)}${tag(130, 98, 110)}${tag(217, 128, 101)}${tag(205, 24, 107)}
+`);
+const FEEDS = [["MAIN-GATE", "02:07:41"], ["DOCK-B1", "02:07:41"], ["EV-HALL", "02:07:41"], ["FOOD-COOLER", "01:43:12"], ["COSMETIC-1F", "02:07:41"], ["PARKING-B3", "02:07:41"], ["LOBBY-8F", "02:07:41"], ["ROOFTOP", "02:07:41"]];
+ART.cctvWall = () => svg(`
+<rect width="240" height="150" fill="#05070a"/>
+${FEEDS.map(([n, t], i) => { const x = 6 + (i % 4) * 58, y = 8 + Math.floor(i / 4) * 70; return `<rect x="${x}" y="${y}" width="54" height="64" fill="#13221b"/><rect x="${x + 8}" y="${y + 26}" width="${10 + (i * 7) % 30}" height="${12 + (i * 5) % 16}" fill="#2a4a3a"/><rect x="${x + 30}" y="${y + 34}" width="14" height="${8 + (i * 3) % 12}" fill="#355a45"/>${txt(x + 3, y + 9, n, 5, "#b9e6c8", `font-family="${MONO}" font-weight="700"`)}${txt(x + 3, y + 60, t, 5, "#b9e6c8", `font-family="${MONO}"`)}`; }).join("")}
+`);
+ART.camMap = () => svg(`<rect width="240" height="150" fill="#e8ecf2"/><rect x="10" y="10" width="220" height="130" fill="none" stroke="#5a6a7a"/>${[0, 1, 2, 3].map((i) => `<rect x="${20 + i * 52}" y="${30 + (i % 2) * 40}" width="40" height="30" fill="none" stroke="#8a93ad"/>`).join("")}${Array.from({ length: 8 }, (_, i) => `<circle cx="${30 + i * 26}" cy="${110 - (i % 3) * 10}" r="4" fill="#df4537"/>`).join("")}`);
+ART.guardLog = () => svg(`<rect width="240" height="150" fill="#3a4a5a"/><rect x="40" y="10" width="160" height="134" fill="#f4f4f6"/>${txt(120, 28, "야간 순찰 일지", 10, "#1b1e2c", mid(SANS, 900))}${[44, 60, 76, 92, 108].map((y) => `<rect x="52" y="${y}" width="136" height="1" fill="#bbb"/>`).join("")}`);
+ART.console = () => svg(`<rect width="240" height="150" fill="#1d2430"/><rect x="30" y="20" width="180" height="90" rx="4" fill="#0b0f16"/>${txt(120, 44, "통합 보안 콘솔", 10, "#ff6b6b", mid(SANS, 900))}${txt(120, 62, "관리자 PIN 4자리", 8, "#c9d4e6", mid(SANS, 400))}${[0, 1, 2, 3].map((i) => `<rect x="${88 + i * 18}" y="72" width="12" height="16" fill="#22303a"/>`).join("")}<rect x="20" y="112" width="200" height="30" fill="#2a3440"/>`);
+ART.disarmed = () => svg(`<rect width="240" height="150" fill="#1d2430"/><rect x="30" y="20" width="180" height="90" rx="4" fill="#0f2a22"/>${txt(120, 50, "경계 해제", 14, "#3ddc97", mid(SANS, 900))}${["8F", "B1", "B2", "1F"].map((s, i) => `<circle cx="${72 + i * 32}" cy="80" r="8" fill="#3ddc97"/>${txt(72 + i * 32, 98, s, 7, "#c9d4e6", mid(MONO))}`).join("")}`);
+ART.keybox = () => svg(`<rect width="240" height="150" fill="#1d2430"/><rect x="60" y="14" width="120" height="124" rx="4" fill="#8a93ad"/><rect x="68" y="22" width="104" height="108" fill="#c9d4e6" opacity=".45"/>${[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => `<circle cx="${84 + c * 24}" cy="${38 + r * 26}" r="2.4" fill="#444"/><rect x="${82 + c * 24}" y="${40 + r * 26}" width="4" height="10" fill="#c9a84a"/>`).join("")).join("")}<rect x="186" y="60" width="20" height="30" rx="3" fill="#1b1e2c"/><circle cx="196" cy="70" r="3" fill="#ff4d4d"/>`);
+ART.keyboxOpen = () => svg(`<rect width="240" height="150" fill="#1d2430"/><rect x="60" y="14" width="120" height="124" rx="4" fill="#5a6378"/>${[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => (r === 2 && c === 1) ? "" : `<circle cx="${84 + c * 24}" cy="${38 + r * 26}" r="2.4" fill="#444"/><rect x="${82 + c * 24}" y="${40 + r * 26}" width="4" height="10" fill="#c9a84a"/>`).join("")).join("")}<rect x="98" y="88" width="24" height="12" fill="#df4537"/>${txt(110, 97, "1F", 7, "#fff", mid(MONO))}${tag(150, 98, 44)}`);
+ART.fireKey = () => keyArt(4, "#df4537", "1F 방화문");
+
+/* ===== 4막 · 1층 화장품관 ===== */
+ART.floor1 = () => svg(`
+<rect width="240" height="150" fill="#e9e4ea"/><rect y="118" width="240" height="32" fill="#cfc6d0"/>
+<rect x="8" y="30" width="60" height="88" fill="#b9c9d9"/><circle cx="38" cy="74" r="28" fill="none" stroke="#8a9ab0" stroke-width="3"/><line x1="38" y1="46" x2="38" y2="102" stroke="#8a9ab0" stroke-width="3"/>
+${[0, 1, 2].map((i) => `<rect x="${80 + i * 34}" y="78" width="28" height="40" fill="#f4f4f6" stroke="#d9cfe0"/><rect x="${83 + i * 34}" y="70" width="22" height="8" fill="${["#d63a8a", "#2f6fdb", "#f2c14e"][i]}"/>`).join("")}
+<rect x="150" y="10" width="30" height="60" fill="#d63a8a"/>${txt(165, 44, "SALE", 8, "#fff", mid(MONO))}${hid(172, 68, "145", 3.4, "#b02a70")}
+<rect x="186" y="26" width="48" height="92" fill="#7a7a86"/><rect x="190" y="30" width="40" height="84" fill="#8a8a96"/><rect x="186" y="12" width="48" height="12" fill="#2a2a34"/>${[0, 1, 2].map((i) => `<circle cx="${198 + i * 12}" cy="18" r="3" fill="#555"/>`).join("")}<rect x="222" y="66" width="6" height="12" fill="#333"/>
+<rect x="92" y="122" width="60" height="18" fill="#f4f4f6" stroke="#d9cfe0"/>${txt(122, 134, "안내", 7, "#6b6b78", mid(SANS))}
+${tag(38, 22, 130)}${tag(210, 100, 140)}${tag(122, 112, 135)}
+`);
+ART.revolving = () => svg(`<rect width="240" height="150" fill="#e9e4ea"/><rect x="60" y="10" width="120" height="130" fill="#b9c9d9"/><circle cx="120" cy="75" r="56" fill="none" stroke="#8a9ab0" stroke-width="4"/>${[0, 60, 120].map((a) => `<line x1="120" y1="75" x2="${120 + 56 * Math.cos(a * Math.PI / 180)}" y2="${75 + 56 * Math.sin(a * Math.PI / 180)}" stroke="#8a9ab0" stroke-width="4"/>`).join("")}<rect x="94" y="132" width="52" height="12" fill="#2a2a34"/>${txt(120, 141, "전원 OFF", 7, "#ff6b6b", mid(MONO))}`);
+ART.steelDoor = () => svg(`
+<rect width="240" height="150" fill="#e9e4ea"/>
+<rect x="50" y="34" width="140" height="116" fill="#7a7a86"/><rect x="56" y="40" width="128" height="110" fill="#8a8a96"/><line x1="120" y1="40" x2="120" y2="150" stroke="#6a6a76" stroke-width="2"/>
+<rect x="50" y="8" width="140" height="24" fill="#2a2a34"/>
+${[["L2", "#17a077"], ["L3", "#df4537"], ["L1", "#df4537"]].map(([n, c], i) => `<circle cx="${80 + i * 40}" cy="18" r="6" fill="${c}"/>${txt(80 + i * 40, 30, n, 5.5, "#ddd", mid(MONO))}`).join("")}
+<rect x="150" y="80" width="20" height="10" rx="3" fill="#c9a84a"/><circle cx="160" cy="85" r="2" fill="#333"/>
+${txt(88, 100, "비상구", 10, "#17a077", mid(SANS, 900))}
+`);
+ART.infoDesk = () => svg(`<rect width="240" height="150" fill="#e9e4ea"/><rect x="20" y="70" width="200" height="70" fill="#f4f4f6" stroke="#d9cfe0"/><rect x="50" y="16" width="140" height="48" fill="#fff" stroke="#d9cfe0"/>${txt(120, 32, "비상 개방 매뉴얼", 9, "#df4537", mid(SANS, 900))}${[42, 50, 58].map((y) => `<rect x="60" y="${y}" width="120" height="2" fill="#bbb"/>`).join("")}`);
+ART.leverBox = () => svg(`<rect width="240" height="150" fill="#cfc6d0"/><rect x="50" y="14" width="140" height="122" rx="4" fill="#5a5a66"/>${["L1", "L2", "L3"].map((n, i) => `<rect x="${78 + i * 32}" y="40" width="10" height="70" rx="4" fill="#333"/><rect x="${72 + i * 32}" y="${i % 2 ? 90 : 44}" width="22" height="14" rx="4" fill="#888"/>${txt(83 + i * 32, 126, n, 8, "#ddd", mid(MONO))}`).join("")}`);
+ART.leverDone = () => svg(`<rect width="240" height="150" fill="#cfc6d0"/><rect x="50" y="14" width="140" height="122" rx="4" fill="#5a5a66"/>${[0, 1, 2].map((i) => `<rect x="${78 + i * 32}" y="40" width="10" height="70" rx="4" fill="#333"/><rect x="${72 + i * 32}" y="${i === 1 ? 90 : 44}" width="22" height="14" rx="4" fill="${i === 1 ? "#17a077" : "#df4537"}"/>`).join("")}${txt(120, 30, "잠금 해제 · 열쇠를 돌리세요", 7, "#3ddc97", mid(SANS))}`);
+ART.street = () => svg(`
+<defs><linearGradient id="dawnSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4a8a"/><stop offset="1" stop-color="#f2a66b"/></linearGradient></defs>
+<rect width="240" height="150" fill="url(#dawnSky)"/><rect y="112" width="240" height="38" fill="#3a3f55"/>
+<rect x="10" y="40" width="40" height="72" fill="#2a2f45"/><rect x="190" y="30" width="44" height="82" fill="#2a2f45"/>
+<rect x="150" y="60" width="3" height="52" fill="#1b1e2c"/><circle cx="146" cy="62" r="5" fill="#ffd23f"/>
+<circle cx="104" cy="82" r="8" fill="#1b1e2c"/><path d="M92 112v-18a12 12 0 0 1 24 0v18z" fill="#1b1e2c"/>
+`);
+
+/* ===== B1 손전등 퍼즐 ===== */
+const ZONE_SCENE = () => `
+<rect width="240" height="150" fill="#3a3f47"/><rect y="118" width="240" height="32" fill="#2c3036"/>
+${[[10, 70, "P-12"], [64, 82, "P-40"], [150, 76, "P-27"]].map(([x, y, n]) => `<rect x="${x}" y="${y}" width="46" height="${118 - y}" fill="#9b7a50" stroke="#6e5434"/><rect x="${x}" y="${y - 30}" width="46" height="30" fill="#a8885e" stroke="#6e5434"/>${txt(x + 23, y + 20, n, 8, "#4a3820", mid(MONO))}`).join("")}
+<path d="M200 116h34v-26h-12l-6-18h-16z" fill="#f2c14e"/><circle cx="208" cy="118" r="5" fill="#111"/><circle cx="228" cy="118" r="5" fill="#111"/>
+<rect x="112" y="20" width="34" height="6" fill="#777"/><rect x="112" y="54" width="34" height="6" fill="#777"/><rect x="112" y="20" width="3" height="98" fill="#777"/><rect x="143" y="20" width="3" height="98" fill="#777"/>
+<rect x="120" y="34" width="10" height="20" rx="2" fill="#1b1e2c"/><rect x="123" y="28" width="3" height="7" fill="#333"/>${txt(136, 49, "59", 6, "#c9d4e6", mid(MONO))}
+<rect x="118" y="88" width="22" height="30" fill="#c8a878"/>${txt(129, 106, "14", 7, "#4a3820", mid(MONO))}
+${txt(60, 30, "적재 구역 B", 9, "#f2c14e", mid(SANS))}
+`;
+ART.darkZone = () => svg(`<rect width="240" height="150" fill="#08090b"/><g opacity=".12">${ZONE_SCENE()}</g>${txt(120, 140, "조명 고장", 7, "#555", mid(SANS, 400))}`);
+ART.torch = () => svg(`<rect width="240" height="150" fill="#2f3339"/><path d="M150 75l90-50v100z" fill="#fff3b0" opacity=".25"/><g transform="rotate(-8 100 75)"><rect x="40" y="60" width="96" height="30" rx="6" fill="#df4537"/><rect x="132" y="52" width="20" height="46" rx="4" fill="#333"/><circle cx="152" cy="75" r="12" fill="#fff3b0"/><rect x="66" y="68" width="18" height="12" rx="2" fill="#f2c14e"/></g>${txt(80, 130, "비상용", 9, "#f4f4f6", mid(SANS))}`);
+ART.spotThumb = () => svg(`<defs><radialGradient id="thumbSpot"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#020203"/></radialGradient></defs>${ZONE_SCENE()}<rect width="240" height="150" fill="#020203" opacity=".9"/><circle cx="70" cy="80" r="26" fill="#fff3b0" opacity=".12"/>`);
+/* ===== cards =====
+   l: location (1 7관, 2 로비·휴게실, 3 B1, 4 B2, 5 1층)
+   u: stays on the table up to this location (items default 9 = until used) */
+const LOCS = { 1: "8층 7관", 2: "영화관 로비", 3: "B1 하역장", 4: "B2 방재센터", 5: "1층 화장품관", 97: "직원 휴게실" };
+const CARDS = {
+  /* ---- 1 · 8층 7관 ---- */
+  1: { l: 1, type: "room", title: "8층 7관", art: "theater",
+    text: "눈을 떠 보니 새벽 2시. 상영관엔 아무도 없고, 스크린엔 엔딩 크레딧이 멈춰 있다. 출구 문은 잠겼다.",
+    tags: [[31, "내 좌석 주변"], [22, "스크린"], [13, "상영 안내판"], [47, "청소 카트"], [40, "출구 문"]],
+    hints: ["출구 코드는 여러 카드의 시간 정보를 합쳐야 나옵니다. 스크린의 크레딧도 끝까지 올려 보세요.", "영화표 시작 23:10 + 광고 10분 + 러닝타임 128분 + 청소 15분(크레딧) = 01:43."] },
+  31: { l: 1, type: "info", title: "내 좌석 주변", art: "seatArea", from: [1],
+    text: "G열 12번. 다 먹은 팝콘 통, 배터리 0%인 휴대폰. 바닥에 영화표가 떨어져 있다.",
+    tags: [[5, "영화표"]],
+    hints: ["좌석 아래쪽을 크게 확대해 보세요.", "좌석 아래 3D 안경 테에 3. 3번 카드를 펼치세요."] },
+  5: { l: 1, u: 3, type: "info", title: "영화표", art: "ticket", from: [31],
+    mono: "별빛시네마  7관\n〈마지막 정거장〉\n2026.12.12  23:10\n입장 23:00   G-12",
+    hints: ["시작 시각과 날짜가 각각 다른 곳에서 쓰입니다. 버리지 마세요.", "출구 코드엔 23:10. 지하에서는 날짜: 12/12 밤 영화였고 자정이 지났으니 지금은 12/13."] },
+  13: { l: 1, u: 2, type: "info", title: "상영 안내판", art: "synopsis", from: [1],
+    text: "〈마지막 정거장〉 15세 관람가 · 러닝타임 128분.",
+    note: "줄거리: 막차를 놓친 소녀가 밤새 선로를 따라 걷다가, 첫차가 서는 종착역에 닿는다.<br>※ 본 영화는 광고 상영 후 약 10분 뒤에 시작합니다.",
+    hints: ["숫자와 줄거리가 각각 다른 곳에서 쓰입니다.", "출구 코드엔 128분과 광고 10분. 로비 영사기엔 줄거리 순서(기차 → 걷기 → 종착역)."] },
+  22: { l: 1, type: "machine", machine: "credits", title: "스크린", art: "screen", from: [1],
+    text: "엔딩 크레딧이 중간에 멈춰 있다. 리모컨 없이도 화면을 손으로 밀어 올릴 수 있을 것 같다.",
+    hints: ["'조작하기'로 크레딧을 끝까지 올려 보세요.", "'청소 · 마감조 … 15분' 줄과, 맨 끝 쿠키 77(보너스)."] },
+  47: { l: 1, type: "info", title: "청소 카트", art: "cart", from: [1],
+    note: "7관 청소: 상영 끝나면 마감조 투입<br>(걸리는 시간은… 크레딧에 자랑해 놨음)<br>청소 끝난 시각(4자리)으로 출입문 잠금",
+    hints: ["청소 시간은 스크린 크레딧에 있습니다. 쓰레기봉투도 확대해 보세요.", "청소 15분. 봉투에 꽂힌 종이 조각은 9번(숨은 장소 단서)."] },
+  40: { l: 1, type: "code", title: "출구 문", art: "exitPad", from: [1], code: "0143",
+    onCode: { result: 2, discard: [40], msg: "삑, 문이 열렸다. 로비로 나간다." },
+    force: { label: "비상 버튼 커버 깨기", item: "7관 비상 개방 버튼 커버", cost: 80000, alarm: 1, result: 2, discard: [40] },
+    text: "상영관 출구. 4자리 키패드. 옆에는 '비상시 깨고 누르시오' 버튼.",
+    hints: ["시작 시각, 광고, 러닝타임, 청소 시간을 차례로 더하세요.", "23:10 → 23:20 → 01:28 → 01:43. 코드 0143."] },
+  3: { l: 1, u: 2, type: "item", title: "3D 안경", art: "glasses", from: [31],
+    text: "빨강·파랑 렌즈의 3D 안경.",
+    hints: ["빨강과 파랑이 겹쳐 보이는 것이 로비에 있습니다.", "3D 포스터(51)와 조합하세요."] },
+  9: { l: 1, u: 2, type: "info", title: "근무표 조각", art: "scrap", from: [47],
+    note: "…휴게실 문 비번은 매점 메뉴판 맨 아랫줄 가격 앞자리 세 개… (찢어짐)",
+    hints: ["매점 메뉴판은 셔터 틈으로 볼 수 있고, 거기에 문 번호도 숨어 있습니다.", "메뉴판 아래 95번이 휴게실 문. 비번은 9·7·6 → 976."] },
+  77: { l: 1, type: "bonus", title: "두고 간 아메리카노", art: "coffee", from: [22], bonus: 120,
+    text: "누군가 두고 간 아이스 아메리카노. 얼음이 아직 남았다. 정신이 번쩍. 남은 시간 +2:00" },
+
+  /* ---- 2 · 영화관 로비 ---- */
+  2: { l: 2, type: "room", title: "영화관 로비", art: "lobby",
+    text: "불 꺼진 영화관 로비. 손님용 엘리베이터와 에스컬레이터는 멈췄다. 직원용 화물 엘리베이터에만 대기 불이 켜져 있다.",
+    tags: [[18, "매표소"], [26, "매점"], [34, "영사실 문"], [43, "분실물 보관함"], [60, "화물 엘리베이터"]],
+    hints: ["화물 엘리베이터에는 두 가지가 필요합니다. 기둥도 살펴보세요.", "카드키는 매표소 금고, 야간 코드는 영사실 필름. 기둥의 3D 포스터는 51."] },
+  18: { l: 2, type: "info", title: "매표소", art: "booth", from: [2],
+    text: "모니터 옆 포스트잇, 카운터 아래 금고, 벽에는 상영 시간표.",
+    note: "금고: 오늘 매진된 회차, 빠른 순서대로 3D 포스터 숫자<br>※ 포스터는 빨간 렌즈로 볼 것! 파란 쪽은 작년 행사 숫자",
+    tags: [[29, "상영 시간표"], [65, "금고"]],
+    hints: ["시간표의 '매진'과, 빨간 렌즈로 본 포스터 숫자를 짝지으세요.", "매진: 2관 → 5관 → 4관 → 1관. 빨간 렌즈 숫자 4·9·1·8."] },
+  29: { l: 2, type: "info", title: "상영 시간표", art: "timetable", from: [18],
+    mono: "18:20  2관  매진\n18:50  6관  잔여 12\n19:40  5관  매진\n20:10  4관  매진\n20:40  3관  잔여 3\n21:30  1관  매진\n22:00  6관  잔여 40\n23:10  7관  잔여 61",
+    hints: ["'잔여 3'은 매진이 아닙니다.", "매진 순서: 2관, 5관, 4관, 1관."] },
+  65: { l: 2, type: "code", title: "매표소 금고", art: "safe", from: [18], code: "4918",
+    onCode: { result: 81, discard: [65, 18, 29, 54], msg: "철컥, 금고가 열렸다." },
+    force: { label: "드라이버로 금고 문 비틀기", item: "매표소 금고 문", cost: 350000, alarm: 1, result: 81, discard: [65, 18, 29, 54] },
+    text: "카운터 아래 4자리 금고.",
+    hints: ["매표소 포스트잇의 규칙대로 숫자를 모으세요.", "4918."] },
+  51: { l: 2, type: "device", title: "3D 포스터", art: "poster3d", from: [2],
+    text: "기둥에 붙은 3D 상영관 안내. 빨강과 파랑 숫자가 겹쳐 어느 게 진짜인지 모르겠다.",
+    hints: ["맨눈으로는 읽을 수 없습니다.", "3D 안경(3)과 조합한 뒤 렌즈를 바꿔 보세요."] },
+  54: { l: 2, type: "machine", machine: "lens", title: "안경 너머 포스터", art: "poster3d",
+    text: "안경을 벗어 손에 들었다. 렌즈를 하나씩 포스터에 대 보자.",
+    hints: ["렌즈마다 보이는 숫자가 다릅니다. 어느 쪽이 맞는지는 매표소 메모에.", "빨간 렌즈: 1관 8, 2관 4, 3관 6, 4관 1, 5관 9, 6관 2, 7관 5."] },
+  81: { l: 2, type: "info", title: "열린 금고", art: "safeOpen",
+    text: "시재금 봉투와 직원 카드키. 돈은 건드리지 않는다.",
+    tags: [[15, "직원 카드키"]],
+    hints: ["카드키를 챙기세요.", "15번 카드를 펼치세요."] },
+  15: { l: 2, u: 4, type: "item", title: "직원 카드키", art: "keycard", from: [81],
+    text: "별빛시네마 STAFF 카드.",
+    hints: ["카드 리더가 있는 곳은 두 군데입니다.", "화물 엘리베이터(60), 그리고 나중에 B2 열쇠함(107)."] },
+  26: { l: 2, type: "info", title: "매점", art: "snackShut", from: [2],
+    text: "매점 셔터가 내려가 있다. 안쪽 메뉴판에 불이 켜져 있고, 셔터에 손가락 하나 들어갈 틈이 벌어져 있다.",
+    tags: [[27, "셔터 틈"]],
+    hints: ["셔터 틈으로 안을 볼 수 있습니다.", "셔터 틈(27)을 조작해 메뉴판 맨 아랫줄까지 보세요."] },
+  27: { l: 2, type: "machine", machine: "slit", title: "매점 셔터 틈", art: "snackShut", from: [26],
+    text: "틈으로는 메뉴판이 한 줄기씩만 보인다.",
+    hints: ["틈을 천천히 밀면서 메뉴판을 조각조각 읽으세요. 맨 아랫줄 아래도요.", "맨 아랫줄 나쵸 9,500 · 핫도그 7,000 · 츄러스 6,500, 그 아래 작게 95."] },
+  43: { l: 2, type: "info", title: "분실물 보관함", art: "lostFound", from: [2],
+    note: "분실물 장부: 12/10 영사실 예비 열쇠 맡김.<br>3D 안경 수거함 열쇠랑 헷갈리지 말 것!<br>영사실 건 톱니가 4개.",
+    tags: [[6, "노란 태그 열쇠"], [12, "파란 태그 열쇠"], [21, "빨간 태그 열쇠"]],
+    hints: ["열쇠마다 톱니 수가 다릅니다. 확대해서 세어 보세요.", "톱니 4개는 파란 태그(12)."] },
+  6: { l: 2, u: 2, type: "item", title: "노란 태그 열쇠", art: "keyYellow", from: [43], text: "노란 꼬리표가 달린 열쇠.",
+    hints: ["톱니를 세어 보세요.", "톱니 3개. 영사실 열쇠가 아닙니다."] },
+  12: { l: 2, u: 2, type: "item", title: "파란 태그 열쇠", art: "keyBlue", from: [43], text: "파란 꼬리표가 달린 열쇠.",
+    hints: ["톱니를 세어 보세요.", "톱니 4개. 영사실 문(34)과 조합하세요."] },
+  21: { l: 2, u: 2, type: "item", title: "빨간 태그 열쇠", art: "keyRed", from: [43], text: "빨간 꼬리표가 달린 열쇠.",
+    hints: ["톱니를 세어 보세요.", "톱니 5개. 영사실 열쇠가 아닙니다."] },
+  34: { l: 2, type: "device", title: "영사실 문", art: "projDoor", from: [2],
+    force: { label: "자물쇠 비틀어 따기", item: "영사실 자물쇠", cost: 120000, alarm: 0, result: 46, discard: [34, 6, 12, 21, 43] },
+    text: "'영사실 · 관계자 외'. 자물쇠가 걸려 있다.",
+    hints: ["맞는 열쇠가 근처에 있습니다.", "파란 태그 열쇠(12)와 조합하세요."] },
+  46: { l: 2, type: "info", title: "영사실", art: "projRoom",
+    text: "영사기 옆에 필름 릴 세 개. 벽에는 영사 일지.",
+    note: "영사 일지: 7관 필름 교체 중. 릴은 줄거리 순서대로 걸 것!",
+    tags: [[57, "영사기"]],
+    hints: ["줄거리는 7관 상영 안내판(13)에 있습니다. 지난 카드에서 다시 볼 수 있어요.", "기차 → 발자국 → 종착역."] },
+  57: { l: 2, type: "machine", title: "영사기", art: "projector", from: [46], machine: "reels",
+    onSolve: { result: 64, discard: [57, 46, 13], msg: "필름이 돌아가며 벽에 장면이 비친다." },
+    text: "릴 세 개를 걸고 영사한다. 오래된 기계라 초점도 손으로 맞춰야 한다.",
+    hints: ["줄거리 순서로 릴을 건 뒤, 초점을 맞추고 필름을 한 칸씩 넘기세요. 영화와 상관없는 장면이 딱 하나 있습니다.", "릴 ㄴ → ㄷ → ㄱ. 초점 7 근처, 17번째 칸에 엘리베이터 쪽지."] },
+  64: { l: 2, type: "info", title: "영사된 장면", art: "frame",
+    text: "필름 속 한 장면. 화물 엘리베이터 버튼 옆에 쪽지가 붙어 있다.",
+    hints: ["쪽지를 확대해 보세요.", "야간 코드 37."] },
+  60: { l: 2, type: "device", title: "화물 엘리베이터", art: "freightEV", from: [2],
+    text: "'화물용 · 직원 전용'. 카드 리더에 빨간 불.",
+    hints: ["카드가 필요합니다.", "직원 카드키(15)와 조합하세요."] },
+  75: { l: 2, type: "code", title: "야간 운행 패널", art: "evPanel", code: "37",
+    onCode: { result: 100, discard: [75], msg: "엘리베이터가 덜컹거리며 지하로 내려간다." },
+    text: "카드를 대자 패널이 켜졌다. 'NIGHT __' 두 자리.",
+    hints: ["영사실 필름에 답이 있습니다.", "37."] },
+  95: { l: 2, type: "code", title: "관계자 외 출입금지", art: "staffDoor", from: [27], code: "976",
+    onCode: { result: 97, discard: [95, 9, 27], msg: "문이 열렸다. 숨은 방이다!" },
+    text: "매점 옆 벽, 번호도 없는 문. 3자리 키패드.",
+    hints: ["근무표 조각(9)의 규칙과 메뉴판 맨 아랫줄.", "9,500 · 7,000 · 6,500 → 976."] },
+
+  /* ---- 숨은 장소 · 직원 휴게실 ---- */
+  97: { l: 2, side: true, type: "room", title: "직원 휴게실", art: "breakRoom",
+    text: "직원 휴게실. 냉장고, 테이블, 공지판, 사물함 두 개.",
+    tags: [[91, "공지판"], [92, "7번 사물함"], [93, "8번 사물함"]],
+    hints: ["냉장고 자석을 확대해 보세요. 사물함은 공지판부터 읽고 여세요.", "냉장고 98은 보너스. 7번 사물함(92)에 마스터키, 8번은 경보."] },
+  91: { l: 2, type: "info", title: "공지판", art: "notice", from: [97],
+    note: "※ 8번 사물함 경보 센서 고장, 열면 울림!!<br>※ 보안팀 박 주임 마스터키는 7번 사물함 (분실 주의)",
+    hints: ["어느 사물함을 열지 알려 줍니다.", "7번(92)만 여세요."] },
+  92: { l: 2, type: "info", title: "7번 사물함", art: "locker7", from: [97],
+    text: "사물함 안에 'MASTER' 꼬리표가 달린 열쇠.",
+    tags: [[8, "마스터키"]],
+    hints: ["열쇠를 챙기세요.", "8번 카드를 펼치세요."] },
+  93: { l: 2, type: "penalty", title: "8번 사물함", art: "locker8", from: [97], trap: { penalty: 180, alarm: 1 },
+    text: "문을 열자마자 삐— 고장 난 센서가 울렸다. −3:00, 경보 +1" },
+  98: { l: 2, type: "bonus", title: "직원용 에너지 드링크", art: "energy", from: [97], bonus: 600,
+    text: "'직원용, 마음껏 드세요.' 한 캔 마시자 눈이 번쩍 뜨인다. 남은 시간 +10:00" },
+  8: { l: 2, u: 4, type: "item", title: "마스터키", art: "masterKey", from: [92],
+    text: "보안팀 마스터키. 건물 곳곳의 자물쇠에 맞을 것 같다.",
+    hints: ["잠긴 문이나 함 몇 군데에 맞습니다.", "영사실 문(34), B2 계단 문(79), 열쇠함(107)."] },
+
+  /* ---- 3 · B1 하역장 ---- */
+  100: { l: 3, type: "room", title: "B1 하역장", art: "dock",
+    text: "지하 1층 하역장. 셔터는 내려가 있고, 무전기 거치대와 송장 꽂이. 한쪽 적재 구역은 조명이 나가 캄캄하다. 안쪽에 B2로 내려가는 계단 문.",
+    tags: [[61, "송장 꽂이"], [66, "무전기 거치대"], [68, "불 꺼진 적재 구역"], [17, "비상 손전등"], [79, "B2 계단 문"]],
+    hints: ["계단 문 비번을 아는 사람의 목소리를 들어야 합니다. 어둠 속에 뭔가 있어요.", "손전등(17) + 적재 구역(68)으로 비춰서 무전기 59를 찾고, 거치대(66)에 꽂으세요."] },
+  17: { l: 3, u: 3, type: "item", title: "비상 손전등", art: "torch", from: [100],
+    text: "벽에 걸린 비상용 손전등. 불은 들어온다.",
+    hints: ["어두운 곳이 있습니다.", "불 꺼진 적재 구역(68)과 조합하세요."] },
+  85: { l: 3, type: "machine", title: "손전등으로 비추기", art: "spotThumb", machine: "spot",
+    text: "손전등 불빛이 닿는 곳만 보인다. 화면을 문지르듯 움직여 구석구석 비춰 보자.",
+    hints: ["불빛을 천천히 움직이며 숫자를 찾으세요. 상자 번호는 대부분 가짜입니다.", "가운데 선반 위 무전기 옆에 59. 59번 카드를 펼치세요."] },
+  61: { l: 3, type: "info", title: "송장 꽂이", art: "invoices", from: [100],
+    mono: "① 납품 송장 · 12/12\n   도착 예정 05:12\n\n② 납품 송장 · 12/13\n   도착 예정 05:38",
+    hints: ["둘 중 '오늘' 것을 골라야 합니다. 오늘 날짜는 영화표(5)에서.", "12/12 밤 영화, 자정이 지났으니 오늘은 12/13 → 05:38."] },
+  66: { l: 3, type: "device", title: "무전기 거치대", art: "charger", from: [100],
+    text: "충전 거치대. 꽂혀 있는 무전기가 없다.",
+    hints: ["무전기를 찾아야 합니다. 어두운 곳을 살펴보세요.", "손전등으로 비춘 적재 구역(85)에서 59."] },
+  68: { l: 3, type: "device", title: "불 꺼진 적재 구역", art: "darkZone", from: [100],
+    text: "조명이 나가 한 치 앞도 안 보인다. 안쪽에서 뭔가 작게 깜빡인 것 같기도 하다.",
+    hints: ["빛이 필요합니다.", "비상 손전등(17)과 조합하세요."] },
+  59: { l: 3, u: 3, type: "item", title: "무전기", art: "radio", from: [85],
+    text: "배터리 0%인 경비용 무전기.",
+    hints: ["충전이 필요합니다.", "무전기 거치대(66)와 조합하세요."] },
+  125: { l: 3, type: "info", title: "충전된 무전기", art: "radioOn",
+    note: "…치직… B2 계단 문 비번, 오늘 들어올 하역 트럭 도착 예정 시각으로 바꿔 놨어. 네 자리. …치직…",
+    hints: ["송장 두 장 중 오늘 것.", "0538."] },
+  79: { l: 3, type: "code", title: "B2 계단 문", art: "b2door", from: [100], code: "0538",
+    onCode: { result: 102, discard: [79, 61, 125, 5], msg: "문이 열렸다. 계단을 내려간다." },
+    force: { label: "문 경첩 뜯어내기", item: "B2 비상계단 문 경첩", cost: 200000, alarm: 1, result: 102, discard: [79, 61, 125, 5] },
+    text: "B2 비상계단 문. 4자리 키패드.",
+    hints: ["무전 내용과 송장을 합치세요.", "0538."] },
+
+  /* ---- 4 · B2 방재센터 ---- */
+  102: { l: 4, type: "room", title: "B2 방재센터", art: "secRoom",
+    text: "방재센터. 모니터 벽, 보안 콘솔, 카메라 배치도, 벽의 열쇠함. 경비원은 순찰을 나간 모양이다.",
+    tags: [[105, "CCTV 모니터"], [110, "보안 콘솔"], [101, "카메라 배치도"], [107, "열쇠함"]],
+    hints: ["책상 서랍 쪽을 확대해 보세요.", "서랍 속 경비 일지 103."] },
+  105: { l: 4, type: "info", title: "CCTV 모니터", art: "cctvWall", from: [102],
+    text: "카메라 여덟 대의 화면. 화면마다 시각이 찍혀 있다.",
+    hints: ["한 화면만 다른 시각에 멈춰 있습니다.", "FOOD-COOLER만 01:43:12. 배치도에서 채널 번호를 찾으세요."] },
+  101: { l: 4, type: "info", title: "카메라 배치도", art: "camMap", from: [102],
+    mono: "CH03  정문\nCH11  B1 하역장\nCH19  엘리베이터 홀\nCH27  식품관 냉장고\nCH32  1층 화장품관\nCH38  B3 주차장\nCH45  8층 로비\nCH52  옥상",
+    hints: ["영어 화면 이름을 한글 이름과 짝지으세요.", "FOOD-COOLER = 식품관 냉장고 = CH27."] },
+  103: { l: 4, type: "info", title: "경비 일지", art: "guardLog", from: [102],
+    mono: "23:00  순찰 완료\n00:30  순찰 완료\n01:15  순찰 완료\n02:00  순찰 (미실시)",
+    note: "콘솔 PIN = 멈춘 카메라 채널 + 마지막으로 '완료'한 순찰의 분",
+    hints: ["'미실시'는 완료가 아닙니다.", "채널 27 + 01:15의 15 → 2715."] },
+  110: { l: 4, type: "code", title: "보안 콘솔", art: "console", from: [102], code: "2715",
+    onCode: { result: 120, discard: [110, 105, 101, 103], msg: "경계 해제! 모니터가 초록색으로 바뀐다.", disarm: true },
+    text: "'통합 보안 콘솔 · 관리자 PIN 4자리'.",
+    hints: ["경비 일지(103)의 규칙.", "2715."] },
+  120: { l: 4, type: "info", title: "경계 해제", art: "disarmed",
+    text: "'전 구역 경계 해제.' 그런데 1층 비상계단은 납품 상자로 꽉 막혀 있다. 살아 있는 건 비상 엘리베이터 수동 호출 패널뿐. 1층 방화문은 열쇠로 직접 열어야 한다.",
+    tags: [[134, "비상 엘리베이터"]],
+    hints: ["1층 방화문 열쇠를 먼저 챙기세요. 그다음 엘리베이터.", "열쇠함(107)의 방화문 열쇠(44)를 챙긴 뒤 비상 엘리베이터(134)."] },
+  134: { l: 4, type: "machine", machine: "tones", title: "비상 엘리베이터", art: "evPanel", from: [120],
+    onSolve: { result: 133, discard: [134], msg: "띵— 문이 열렸다. 1층으로 올라간다." },
+    text: "'비상 수동 호출: 표시되는 순서대로 층 버튼을 누르시오.' 버튼마다 소리가 다르다.",
+    hints: ["'패턴 보기'를 누르고 불빛과 소리를 기억하세요. 몇 번이고 다시 볼 수 있어요.", "B2 → 8 → 1 → B1 → 1."] },
+  107: { l: 4, u: 5, type: "device", title: "열쇠함", art: "keybox", from: [102],
+    force: { label: "열쇠함 유리 깨기", item: "방재센터 열쇠함 유리", cost: 60000, alarm: 0, result: 122, discard: [107] },
+    text: "유리 열쇠함. 옆에 카드 리더. 안쪽에 빨간 꼬리표 열쇠가 보인다.",
+    hints: ["카드 리더가 있습니다.", "직원 카드키(15) 또는 마스터키(8)와 조합하세요."] },
+  122: { l: 4, u: 5, type: "info", title: "열린 열쇠함", art: "keyboxOpen",
+    text: "빨간 꼬리표 '1F 방화문' 열쇠.",
+    tags: [[44, "1층 방화문 열쇠"]],
+    hints: ["챙기세요.", "44번 카드."] },
+  44: { l: 4, u: 5, type: "item", title: "1층 방화문 열쇠", art: "fireKey", from: [122],
+    text: "빨간 꼬리표 '1F 방화문'.",
+    hints: ["1층 비상 철문에 쓰입니다. 하지만 바로 돌아가지는 않습니다.", "레버 패널을 푼 뒤 나오는 카드(150)와 조합하세요."] },
+
+  /* ---- 5 · 1층 화장품관 ---- */
+  133: { l: 5, type: "room", title: "1층 화장품관", art: "floor1",
+    text: "1층 화장품관. 정문 회전문은 멈춰 있고, 오른쪽 끝에 초록 '비상구' 철문.",
+    tags: [[130, "회전문"], [140, "비상 철문"], [135, "안내 데스크"]],
+    hints: ["철문을 여는 레버 패널이 어딘가 가려져 있습니다.", "SALE 배너 아래쪽에 145."] },
+  130: { l: 5, type: "device", title: "회전문", art: "revolving", from: [133],
+    force: { label: "회전문 힘으로 밀기", item: "1층 정문 회전문 유리", cost: 900000, alarm: 2, result: null, discard: [], msg: "전원 꺼진 회전문은 꿈쩍도 안 하고 유리에 금만 갔다." },
+    text: "정문 회전문. 바닥 패널에 '전원 OFF'.",
+    hints: ["이 문으로는 나갈 수 없습니다.", "건드리지 마세요. 비상 철문(140)으로 가세요."] },
+  140: { l: 5, type: "device", title: "비상 철문", art: "steelDoor", from: [133],
+    text: "초록 비상구 철문. 위에 표시등 세 개, 옆에 열쇠 구멍.",
+    hints: ["열쇠만으로는 안 돌아갑니다. 레버 패널이 먼저예요.", "표시등 이름을 보세요: L1 빨강, L2 초록, L3 빨강."] },
+  135: { l: 5, type: "info", title: "안내 데스크", art: "infoDesk", from: [133],
+    note: "비상 개방 매뉴얼<br>① 레버를 문 위 표시등에 맞춘다: 빨강 = 올림, 초록 = 내림<br>② 방화문 열쇠를 돌린다<br>※ 표시등은 이름(L1·L2·L3)으로 확인. 위치 순서가 아님!",
+    hints: ["표시등의 위치가 아니라 이름을 보세요.", "L1 올림, L2 내림, L3 올림."] },
+  145: { l: 5, type: "machine", title: "레버 패널", art: "leverBox", from: [133], machine: "levers",
+    onSolve: { result: 150, discard: [145, 135], msg: "레버가 맞물리는 소리. 철컥." },
+    text: "배너 뒤에 숨은 패널. 레버 L1·L2·L3.",
+    hints: ["안내 데스크(135)와 철문(140)의 표시등.", "L1 ↑, L2 ↓, L3 ↑."] },
+  150: { l: 5, type: "device", title: "레버 해제", art: "leverDone",
+    text: "레버가 맞물렸다. 이제 열쇠만 돌리면 된다.",
+    hints: ["마지막 한 단계.", "1층 방화문 열쇠(44)와 조합하세요."] },
+  199: { l: 5, type: "goal", title: "탈출", art: "street",
+    text: "철문이 열리고 새벽 공기가 밀려든다. 첫차가 다닐 시간이다." },
+};
+
+const COMBOS = {
+  "3+51": { result: 54, discard: [3, 51], msg: "3D 안경을 꺼냈다. 렌즈를 하나씩 대 보자." },
+  "15+60": { result: 75, discard: [60], msg: "카드 리더에 초록 불. 카드키는 다시 주머니에 넣었다." },
+  "12+34": { result: 46, discard: [34, 6, 12, 21, 43], msg: "딸깍, 영사실 문이 열렸다." },
+  "8+34": { result: 46, discard: [34, 6, 12, 21, 43], msg: "마스터키가 맞는다. 영사실 문이 열렸다." },
+  "17+68": { result: 85, discard: [17, 68], msg: "손전등을 켜고 어둠 속으로 들어간다." },
+  "59+66": { result: 125, discard: [59, 66, 85], msg: "충전 불이 들어오자 무전기에서 녹음된 목소리가 나온다." },
+  "8+79": { result: 102, discard: [79, 61, 125, 5], msg: "마스터키로 계단 문을 열었다." },
+  "15+107": { result: 122, discard: [107, 15], msg: "카드 리더가 열쇠함을 열었다." },
+  "8+107": { result: 122, discard: [107], msg: "마스터키로 열쇠함을 열었다." },
+  "44+150": { result: 199, discard: [44, 150, 140], msg: "열쇠를 돌리자 철문이 밀려 열린다!", win: true },
+};
+const FLAVOR = {
+  "6+34": "열쇠가 들어가긴 하는데 돌아가지 않는다.",
+  "21+34": "열쇠가 구멍에 끝까지 들어가지도 않는다.",
+  "3+29": "3D 안경을 써도 시간표는 그대로다.",
+  "15+79": "이 문엔 카드 리더가 없다.",
+  "8+60": "열쇠 구멍이 없다. 카드 리더뿐이다.",
+  "8+140": "마스터키는 방화문에 맞지 않는다.",
+  "44+140": "레버가 걸려 있어 열쇠가 꿈쩍도 안 한다.",
+  "8+110": "콘솔은 열쇠가 아니라 PIN을 요구한다.",
+};
+const FAIL = ["아무 일도 일어나지 않았다.", "둘은 서로 상관이 없어 보인다.", "억지로 맞춰 봤지만 소용없다.", "괜히 시간만 썼다."];
+const REELS = [["ㄱ", "reelStation"], ["ㄴ", "reelTrain"], ["ㄷ", "reelSteps"]];
+const REEL_ANSWER = "ㄴㄷㄱ";
+const LEVER_ANSWER = ["up", "down", "up"];
+const EVENTS = [[3600, "03:30 경계 모드까지 60분."], [1800, "30분 남았다. 어디선가 순찰 발소리가…"], [600, "10분! 서둘러야 한다."], [300, "5분!"], [60, "1분!!"]];
+/* ===== interactive gimmicks ===== */
+const MACHINES = {};
+const audio = (() => { let c; return () => { try { c = c || new (window.AudioContext || window.webkitAudioContext)(); return c; } catch (e) { return null; } }; })();
+const beep = (f, ms = 260) => {
+  const c = audio(); if (!c) return;
+  try {
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + ms / 1000 + 0.05);
+  } catch (e) {}
+};
+const svgPoint = (sv, e) => { const p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = sv.getScreenCTM(); return m ? p.matrixTransform(m.inverse()) : { x: 0, y: 0 }; };
+const dragOn = (sv, fn) => {
+  sv.addEventListener("pointerdown", (e) => { try { sv.setPointerCapture(e.pointerId); } catch (err) {} fn(svgPoint(sv, e)); });
+  sv.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "touch") fn(svgPoint(sv, e)); });
+};
+
+/* ---- 1. 엔딩 크레딧 스크롤 (22) ---- */
+const CREDITS = [["", "〈마지막 정거장〉"], ["감독", "윤하람"], ["각본", "서도윤"], ["촬영", "민지호"], ["조명", "강태오"], ["미술", "한소리"], ["음악", "한서율"], ["편집", "조은재"], ["음향", "박도경"], ["의상", "이나래"], ["분장", "최은솔"], ["캐스팅", "정우림"], ["프로듀서", "김가온"], ["제작 번호", "2026-0412"], ["촬영 회차", "43회"], ["로케이션", "종착역 일대"], ["", ""], ["출연", "신하윤 · 오세린 · 백도현"], ["단역", "역무원 2명 · 승객 12명"], ["", ""], ["SPECIAL THANKS", ""], ["", "철도 동호회 여러분"], ["", "새벽 첫차 기관사님들"], ["", "7관 관객 여러분"], ["", ""], ["영사", "별빛시네마 7관"], ["청소", "별빛시네마 마감조"], ["", "상영 끝나고 딱 15분이면 반짝반짝!"], ["", ""], ["", "이 영화는 실제 사건과 관계없습니다"], ["", ""], ["", ""], ["", "끝까지 봐 주셔서 고마워요"], ["", ""], ["쿠키", "77"]];
+MACHINES.credits = (id) => overlay(`
+  <div class="eyebrow">${id}번 · 엔딩 크레딧</div><h2>크레딧 올려 보기</h2>
+  <p class="small">손가락으로 위로 밀어 끝까지 올려 보세요.</p>
+  <div class="credits-roll"><div class="cr-pad"></div>${CREDITS.map(([r, n]) => r === "쿠키" ? `<div class="cr cookie"><span>${r}</span><b>${n}</b></div>` : r && !n ? `<div class="cr head">${r}</div>` : `<div class="cr"><span>${r}</span><b>${n}</b></div>`).join("")}<div class="cr-pad"></div></div>
+  <div class="row"><button class="btn go" type="button" data-act="close">닫기</button></div>`,
+(ov) => onAct(ov, { close: closeOverlay }), "wide");
+
+/* ---- 2. 매점 셔터 틈 (27) ---- */
+ART.snackShut = () => svg(`<rect width="240" height="150" fill="#6a6a76"/>${Array.from({ length: 24 }, (_, i) => `<line x1="0" y1="${4 + i * 6}" x2="240" y2="${4 + i * 6}" stroke="#55555f"/>`).join("")}<rect x="104" y="0" width="8" height="150" fill="#111"/><rect x="105" y="40" width="6" height="3" fill="#f2c14e"/><rect x="105" y="120" width="6" height="3" fill="#f2c14e"/><rect x="0" y="140" width="240" height="10" fill="#44444e"/>`);
+MACHINES.slit = (id) => overlay(`
+  <div class="eyebrow">${id}번 · 매점 셔터</div><h2>셔터 틈으로 엿보기</h2>
+  <p class="small">틈을 좌우로 밀어 안쪽을 보세요. 한 번에 다 보이지는 않아요.</p>
+  <div class="spot-stage"><svg id="slitSvg" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+    <defs><mask id="slitMask" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="150"><rect width="240" height="150" fill="#fff"/><rect id="slitR" x="20" y="0" width="24" height="150" fill="#000"/></mask></defs>
+    ${ART.snack()}
+    <g mask="url(#slitMask)"><rect width="240" height="150" fill="#6a6a76"/>${Array.from({ length: 24 }, (_, i) => `<line x1="0" y1="${4 + i * 6}" x2="240" y2="${4 + i * 6}" stroke="#55555f"/>`).join("")}</g>
+  </svg></div>
+  <input class="wide-range" type="range" id="slitRange" min="0" max="216" value="20" aria-label="틈 위치">
+  <div class="row"><button class="btn go" type="button" data-act="close">닫기</button></div>`,
+(ov) => {
+  const r = ov.querySelector("#slitR"), rng = ov.querySelector("#slitRange");
+  const set = (x) => { x = Math.max(0, Math.min(216, x)); r.setAttribute("x", x); rng.value = x; };
+  rng.addEventListener("input", () => set(+rng.value));
+  dragOn(ov.querySelector("#slitSvg"), (p) => set(p.x - 12));
+  onAct(ov, { close: closeOverlay });
+}, "wide");
+
+/* ---- 3. 3D 렌즈 바꿔 끼기 (54) ---- */
+const posterLens = (mode) => {
+  if (mode === "none") return ART.poster3d();
+  const red = mode === "red", bg = red ? "#eaa0a0" : "#9fdce3";
+  return svg(`<rect width="240" height="150" fill="${bg}"/>${txt(120, 22, "3D 상영관 안내", 11, "#1b1e2c", mid(SANS, 900))}
+  ${POSTER_TRUE.map((d, i) => { const x = 22 + i * 32, see = red ? d : POSTER_FAKE[i], ghost = red ? POSTER_FAKE[i] : d;
+    return `${txt(x + 8, 40, (i + 1) + "관", 7, "#1b1e2c", mid(SANS))}${txt(x + (red ? 6 : 11), red ? 92 : 95, ghost, 40, "#000", `text-anchor="middle" font-family="${MONO}" font-weight="700" opacity=".05"`)}${txt(x + (red ? 11 : 6), red ? 95 : 92, see, 40, "#2a0d10", `text-anchor="middle" font-family="${MONO}" font-weight="700" opacity=".85"`)}`; }).join("")}
+  ${txt(120, 132, red ? "빨간 렌즈로 보는 중" : "파란 렌즈로 보는 중", 8, "#1b1e2c", mid(SANS, 400))}`);
+};
+MACHINES.lens = (id) => overlay(`
+  <div class="eyebrow">${id}번 · 3D 안경</div><h2>렌즈 바꿔 끼기</h2>
+  <div class="lb-stage" id="lensStage">${posterLens("none")}</div>
+  <div class="seg" role="group" aria-label="렌즈 선택"><button type="button" class="on" data-lens="none">맨눈</button><button type="button" data-lens="red">빨간 렌즈</button><button type="button" data-lens="blue">파란 렌즈</button></div>
+  <div class="row"><button class="btn go" type="button" data-act="close">닫기</button></div>`,
+(ov) => {
+  ov.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lens]"); if (!b) return;
+    ov.querySelectorAll("[data-lens]").forEach((x) => x.classList.toggle("on", x === b));
+    ov.querySelector("#lensStage").innerHTML = posterLens(b.dataset.lens);
+  });
+  onAct(ov, { close: closeOverlay });
+}, "wide");
+
+/* ---- 4. 영사기: 릴 → 초점 → 프레임 (57) ---- */
+const FOCUS_OK = 7, NOTE_FRAME = 17, FRAMES = 24;
+const frameScene = (n) => {
+  if (n === NOTE_FRAME) return `<rect width="240" height="150" fill="#2a2a34"/><rect x="40" y="16" width="80" height="120" fill="#6a6a76"/>${txt(80, 34, "화물용", 11, "#fff", mid(SANS))}<rect x="140" y="36" width="56" height="80" rx="4" fill="#1b1e2c"/><rect x="148" y="46" width="40" height="16" fill="#0d1a14"/>${txt(168, 58, "B1", 10, "#7ff0b8", mid(MONO))}<g transform="rotate(-6 168 92)"><rect x="146" y="78" width="46" height="28" fill="#ffd23f"/>${txt(169, 97, "야간 37", 11, "#1b1e2c", mid(HAND))}</g>`;
+  if (n <= 6) return `<rect width="240" height="150" fill="#0b1030"/>${Array.from({ length: 18 }, (_, i) => `<circle cx="${(i * 53 + n * 7) % 240}" cy="${(i * 29) % 110 + 6}" r="${1 + (i % 2)}" fill="#fff"/>`).join("")}<circle cx="190" cy="34" r="14" fill="#f2e6b0"/><rect y="120" width="240" height="30" fill="#05070f"/>`;
+  if (n <= 10) return `<rect width="240" height="150" fill="#161a2e"/><rect y="110" width="240" height="40" fill="#2a2a34"/><g transform="translate(${(n - 7) * 30} 0)"><rect x="40" y="60" width="170" height="44" rx="6" fill="#d9dde6"/>${[0, 1, 2, 3].map((i) => `<rect x="${54 + i * 38}" y="68" width="26" height="16" fill="#1b2340"/>`).join("")}</g><circle cx="20" cy="90" r="8" fill="#1b1e2c"/><rect x="14" y="98" width="12" height="16" fill="#1b1e2c"/>`;
+  if (n <= 16) return `<rect width="240" height="150" fill="#1d2238"/><path d="M0 130l120-60 120 60z" fill="#2a2a34"/><path d="M100 150l18-80M140 150l-18-80" stroke="#6b6b78" stroke-width="3"/>${[0, 1, 2].map((i) => `<ellipse cx="${116 + (i % 2) * 8}" cy="${136 - i * 18 - (n - 11) * 2}" rx="4" ry="6" fill="#d9dde6"/>`).join("")}`;
+  return `<defs><linearGradient id="dawnF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4a8a"/><stop offset="1" stop-color="#f2a66b"/></linearGradient></defs><rect width="240" height="150" fill="url(#dawnF)"/><rect x="70" y="40" width="100" height="34" rx="4" fill="#2f6fdb"/>${txt(120, 63, "종착역", 15, "#fff", mid(SANS, 900))}<rect x="116" y="74" width="8" height="50" fill="#666"/><rect y="124" width="240" height="26" fill="#3a3f55"/>`;
+};
+const frameArt = (n, f) => {
+  const b = Math.abs(f - FOCUS_OK) * 0.9;
+  return svg(`<defs><filter id="fblur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${b.toFixed(2)}"/></filter></defs>
+  <rect width="240" height="150" fill="#0a0a0c"/>${Array.from({ length: 8 }, (_, i) => `<rect x="${8 + i * 30}" y="4" width="16" height="9" rx="2" fill="#2a2a30"/><rect x="${8 + i * 30}" y="137" width="16" height="9" rx="2" fill="#2a2a30"/>`).join("")}
+  <g filter="url(#fblur)"><svg x="12" y="18" width="216" height="114" viewBox="0 0 240 150" preserveAspectRatio="none">${frameScene(n)}</svg></g>`);
+};
+MACHINES.reels = (id, c) => {
+  const viewer = (ov) => {
+    let n = 1;
+    ov.querySelector(".sheet").innerHTML = `<div class="eyebrow">${id}번 · 영사기</div><h2>초점 맞추고 필름 넘기기</h2>
+      <p class="small">초점 다이얼로 화면을 또렷하게 맞추고, 필름을 한 칸씩 넘겨 보세요.</p>
+      <div class="lb-stage" id="pv"></div>
+      <label class="dial">초점 <input class="wide-range" type="range" id="focus" min="0" max="14" value="1" aria-label="초점"></label>
+      <div class="row between"><button class="btn plain" type="button" data-fr="-1">◀ 이전 칸</button><span class="fr-lbl" id="frLbl"></span><button class="btn plain" type="button" data-fr="1">다음 칸 ▶</button></div>
+      <div class="row"><button class="btn plain" type="button" data-act="close">닫기</button><button class="btn go" type="button" data-act="memo">이 장면 메모하기</button></div>`;
+    const fo = ov.querySelector("#focus");
+    const draw = () => { ov.querySelector("#pv").innerHTML = frameArt(n, +fo.value); ov.querySelector("#frLbl").textContent = `${n} / ${FRAMES}`; };
+    fo.addEventListener("input", draw);
+    ov.addEventListener("click", (e) => { const b = e.target.closest("[data-fr]"); if (b) { n = ((n - 1 + +b.dataset.fr + FRAMES) % FRAMES) + 1; draw(); } });
+    onAct(ov, {
+      close: closeOverlay,
+      memo: () => {
+        if (n === NOTE_FRAME && Math.abs(+fo.value - FOCUS_OK) <= 1) { closeOverlay(); solve(c.onSolve); }
+        else toast(Math.abs(+fo.value - FOCUS_OK) > 1 ? "화면이 흐려서 아무것도 못 알아보겠다." : "그냥 영화 장면이다.");
+      },
+    });
+    draw();
+  };
+  overlay(`<div class="eyebrow">${id}번 · 영사기 · 틀리면 −3:00</div><h2>필름 릴 걸기</h2>
+    <div class="reels">${REELS.map(([n, art]) => `<figure>${ART[art]()}<figcaption>릴 ${n}</figcaption></figure>`).join("")}</div>
+    <div class="machine-grid">${[1, 2, 3].map((i) => `<label class="slot">${i}번째<select id="reel${i}"><option value="">선택</option>${REELS.map(([n]) => `<option value="${n}">릴 ${n}</option>`).join("")}</select></label>`).join("")}</div>
+    <div class="row"><button class="btn plain" type="button" data-act="close">닫기</button><button class="btn go" type="button" data-act="run">영사 시작</button></div>`,
+  (ov) => {
+    if (S.reelsOk) { viewer(ov); return; }
+    onAct(ov, {
+      close: closeOverlay,
+      run: () => {
+        if (S.reelsOk) return;
+        const v = [1, 2, 3].map((i) => ov.querySelector("#reel" + i)?.value);
+        if (v.some((x) => !x) || new Set(v).size < 3) { toast("릴 세 개를 서로 다르게 거세요."); return; }
+        if (v.join("") !== REEL_ANSWER) { penalize(CODE_COST, "필름이 엉켰다. 다시 감는 데 시간이 걸린다."); save(); renderTray(); renderClock(); return; }
+        S.reelsOk = true; save(); toast("필름이 돌아가기 시작한다. 그런데 화면이 흐릿하다…", "good"); viewer(ov);
+      },
+    });
+  }, "wide");
+};
+
+/* ---- 5. 비상 엘리베이터 소리 패턴 (134) ---- */
+const TONE = { "8": 523, "1": 392, "B1": 330, "B2": 262 };
+const TONE_PATTERN = ["B2", "8", "1", "B1", "1"];
+MACHINES.tones = (id, c) => {
+  let input = [], playing = false;
+  overlay(`<div class="eyebrow">${id}번 · 비상 엘리베이터 · 틀리면 −3:00</div><h2>호출 패턴 따라 누르기</h2>
+    <p class="small">'패턴 보기'를 누르면 버튼이 순서대로 불빛과 소리를 냅니다. 같은 순서로 누르세요. 몇 번이고 다시 볼 수 있어요.</p>
+    <div class="tone-grid">${Object.keys(TONE).map((k) => `<button class="tone" type="button" data-tone="${k}">${k}</button>`).join("")}</div>
+    <p class="tone-in" id="toneIn"></p>
+    <div class="row"><button class="btn plain" type="button" data-act="close">닫기</button><button class="btn plain" type="button" data-act="clear">처음부터 누르기</button><button class="btn go" type="button" data-act="play">패턴 보기</button></div>`,
+  (ov) => {
+    const show = () => { ov.querySelector("#toneIn").textContent = input.length ? input.join(" → ") : "아직 누른 버튼이 없어요."; };
+    const light = (k) => { const b = ov.querySelector(`[data-tone="${k}"]`); if (!b) return; b.classList.add("lit"); beep(TONE[k]); setTimeout(() => b.classList.remove("lit"), 380); };
+    ov.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-tone]"); if (!t || playing) return;
+      const k = t.dataset.tone; light(k); input.push(k); show();
+      if (input[input.length - 1] !== TONE_PATTERN[input.length - 1]) { penalize(CODE_COST, "삐— 순서가 틀렸다."); save(); renderTray(); renderClock(); input = []; setTimeout(show, 300); return; }
+      if (input.length === TONE_PATTERN.length) setTimeout(() => { closeOverlay(); solve(c.onSolve); }, 450);
+    });
+    onAct(ov, {
+      close: closeOverlay,
+      clear: () => { input = []; show(); },
+      play: () => {
+        if (playing) return; playing = true; input = []; show();
+        TONE_PATTERN.forEach((k, i) => setTimeout(() => { light(k); if (i === TONE_PATTERN.length - 1) setTimeout(() => { playing = false; }, 400); }, 300 + i * 650));
+      },
+    });
+    show();
+  });
+};
+/* ===== engine ===== */
+const TOTAL = 90 * 60;
+const HINT_COST = 180, COMBO_COST = 120, CODE_COST = 180;
+const KIND = { room: "장소", item: "물건", device: "장치", code: "코드", machine: "기계", info: "정보", goal: "탈출", bonus: "보너스", penalty: "경보" };
+const PICKABLE = (c) => !["room", "goal", "bonus", "penalty"].includes(c.type);
+const until = (c) => c.u ?? (c.type === "item" ? 9 : c.l);
+const won = (n) => "₩" + n.toLocaleString("ko-KR");
+
+const fresh = () => ({ board: [1], seen: [1], gone: [], loc: 1, elapsed: 0, penalty: 0, bonus: 0, hints: 0, hintLv: {}, damage: 0, damages: [], alarms: 0, forced: {}, started: false, paused: false, won: false, disarmed: false, timeoutShown: false, events: [], ending: null });
+let S = fresh(), selected = [], newest = null, armed = null;
+const KEY = "ending-credits-v1", EKEY = "ending-credits-endings";
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && Array.isArray(v.board) ? v : null; } catch (e) { return null; } };
+const endingsFound = () => { try { return JSON.parse(localStorage.getItem(EKEY) || "[]"); } catch (e) { return []; } };
+const recordEnding = (e) => { try { const s = new Set(endingsFound()); s.add(e); localStorage.setItem(EKEY, JSON.stringify([...s])); } catch (err) {} };
+
+const $ = (id) => document.getElementById(id);
+const fmt = (s) => { const neg = s < 0; s = Math.abs(Math.round(s)); return (neg ? "-" : "") + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const remaining = () => TOTAL - S.elapsed - S.penalty + S.bonus;
+let toastT;
+function toast(msg, kind = "") { const t = $("toast"); t.innerHTML = msg; t.className = "on " + kind; clearTimeout(toastT); toastT = setTimeout(() => { t.className = kind; }, 3000); }
+
+/* ---------- render ---------- */
+function cardHTML(id, ro = false) {
+  const c = CARDS[id], pick = !ro && PICKABLE(c), sel = selected.includes(id);
+  const carry = c.type !== "room" && until(c) > c.l;
+  const tags = (c.tags || []).map(([n, l]) => `<button class="chip" type="button" data-flip="${n}" ${ro || S.seen.includes(n) ? "disabled" : ""}><b>${n}</b>${l}</button>`).join("");
+  const foot = [];
+  if (!ro && c.code) foot.push(`<button class="primary" type="button" data-code="${id}">코드 입력</button>`);
+  if (!ro && c.machine) foot.push(`<button class="primary green" type="button" data-machine="${id}">조작하기</button>`);
+  if (!ro && c.force && !S.forced[id]) foot.push(`<button class="force${armed === id ? " armed" : ""}" type="button" data-force="${id}">${armed === id ? `정말? ${won(c.force.cost)}${c.force.alarm ? " · 경보" : ""}` : "강행: " + c.force.label}</button>`);
+  if (!ro && c.type !== "goal" && !(carry && c.type === "item")) foot.push(`<button type="button" data-dismiss="${id}">치우기</button>`);
+  if (c.hints) foot.push(`<button class="hint-btn" type="button" data-hint="${id}">힌트</button>`);
+  return `<article class="card t-${c.type}${pick ? " pick" : ""}${sel ? " sel" : ""}${!ro && newest === id ? " fresh" : ""}" data-id="${id}" ${pick ? `tabindex="0" role="button" aria-pressed="${sel}"` : ""} aria-label="${id}번 ${c.title}">
+    <div class="c-head"><span class="c-num">${id}</span>${carry ? `<span class="carry">소지품</span>` : ""}<span class="c-kind">${LOCS[id === 97 ? 97 : c.l]} · ${KIND[c.type]}</span></div>
+    <div class="c-art">${ART[c.art]()}<button class="zoom-pill" type="button" data-zoom="${id}" aria-label="${c.title} 그림 크게 보기">확대</button></div>
+    <div class="c-body"><h3>${c.title}</h3>${c.text ? `<p>${c.text}</p>` : ""}${c.note ? `<div class="note">${c.note}</div>` : ""}${c.mono ? `<pre class="mono">${c.mono}</pre>` : ""}${tags ? `<div class="tags">${tags}</div>` : ""}</div>
+    ${foot.length ? `<div class="c-foot">${foot.join("")}</div>` : ""}
+  </article>`;
+}
+function render() {
+  $("board").innerHTML = S.board.map((id) => cardHTML(id)).join("");
+  $("goneCount").textContent = S.gone.length;
+  const groups = {};
+  S.gone.forEach((id) => { const g = CARDS[id].l; (groups[g] = groups[g] || []).push(id); });
+  $("goneList").innerHTML = S.gone.length
+    ? Object.keys(groups).sort((a, b) => a - b).map((g) => `<div class="gone-group"><h4>${LOCS[g]}</h4><div class="row-chips">${groups[g].map((id) => `<button class="gone-chip" type="button" data-view="${id}"><b>${id}</b>${CARDS[id].title}</button>`).join("")}</div></div>`).join("")
+    : `<p class="empty">아직 없어요. 다 쓴 카드와 지나온 장소의 카드가 여기에 모입니다.</p>`;
+  newest = null;
+  renderTray(); renderClock();
+}
+function renderTray() {
+  $("selInfo").innerHTML = selected.length ? `선택: ${selected.map((id) => `<b>${id} ${CARDS[id].title}</b>`).join(" + ")}${selected.length < 2 ? " · 한 장 더" : ""}` : "조합할 카드 두 장을 고르세요.";
+  $("combineBtn").disabled = selected.length !== 2;
+  $("hintCount").textContent = S.hints;
+  $("penCount").textContent = fmt(S.penalty);
+  $("bonusCount").textContent = "+" + fmt(S.bonus);
+  $("damage").textContent = won(S.damage);
+  $("alarms").textContent = S.alarms;
+  $("locPill").textContent = LOCS[S.loc];
+}
+function renderClock() {
+  const r = remaining();
+  $("clock").textContent = fmt(r);
+  $("clock").className = r <= 0 ? "over" : r <= 300 ? "low" : "";
+  $("pauseBtn").textContent = S.paused ? "계속하기" : "일시정지";
+}
+
+/* ---------- actions ---------- */
+function discard(ids) {
+  ids.forEach((id) => { if (!S.board.includes(id)) return; S.board = S.board.filter((x) => x !== id); if (!S.gone.includes(id)) S.gone.push(id); });
+  selected = selected.filter((x) => !ids.includes(x));
+}
+function addCard(id) {
+  const c = CARDS[id], first = !S.seen.includes(id);
+  S.gone = S.gone.filter((x) => x !== id);
+  if (!S.board.includes(id)) S.board.push(id);
+  if (first) S.seen.push(id);
+  newest = id;
+  if (c.type === "room" && !c.side && c.l > S.loc) {
+    S.loc = c.l;
+    discard(S.board.filter((x) => x !== id && until(CARDS[x]) < S.loc));
+    setTimeout(() => toast(`<b>${LOCS[S.loc]}</b>(으)로 이동. 지나온 카드는 '지난 카드'로 정리했다.`, "good"), 80);
+  }
+  if (first && c.bonus) { S.bonus += c.bonus; setTimeout(() => toast(`숨은 보너스! 남은 시간 <b>+${fmt(c.bonus)}</b>`, "good"), 120); }
+  if (first && c.trap) { S.penalty += c.trap.penalty; S.alarms += c.trap.alarm; setTimeout(() => toast(`경보! <b>−${fmt(c.trap.penalty)}</b> · 경보 +${c.trap.alarm}`, "bad"), 120); }
+}
+function scrollToCard(id) {
+  requestAnimationFrame(() => { const el = document.querySelector(`#board .card[data-id="${id}"]`); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); });
+}
+const penalize = (sec, msg) => { S.penalty += sec; toast(`${msg} <b>−${fmt(sec)}</b>`, "bad"); };
+const commit = (id) => { save(); render(); if (id) scrollToCard(id); };
+
+function flip(raw) {
+  if (!S.started || S.won) return;
+  const n = parseInt(raw, 10);
+  if (isNaN(n)) { toast("번호를 입력하세요."); return; }
+  if (S.board.includes(n)) { toast(`${n}번 카드는 이미 펼쳐져 있다.`); scrollToCard(n); return; }
+  if (S.gone.includes(n)) { toast(`${n}번 카드는 '지난 카드'에 있다.`); return; }
+  const c = CARDS[n];
+  if (!c || !c.from || !c.from.some((p) => S.seen.includes(p))) { toast(`${n}번 카드는 찾을 수 없다.`); return; }
+  addCard(n); commit(n);
+}
+function solve(r) {
+  discard(r.discard || []);
+  if (r.disarm) S.disarmed = true;
+  if (r.result) addCard(r.result);
+  toast(`${r.msg} ${r.result ? `<b>${r.result}번 카드</b>` : ""}`, "good");
+  commit(r.result);
+}
+function combine() {
+  if (selected.length !== 2 || S.won) return;
+  const [a, b] = [...selected].sort((x, y) => x - y);
+  const key = `${a}+${b}`;
+  selected = [];
+  const cb = COMBOS[key];
+  if (cb) {
+    solve(cb);
+    if (cb.win) { S.won = true; finish(); }
+    return;
+  }
+  penalize(COMBO_COST, FLAVOR[key] || FAIL[(a * 7 + b) % FAIL.length]);
+  commit();
+  [a, b].forEach((id) => document.querySelector(`#board .card[data-id="${id}"]`)?.classList.add("shake"));
+}
+function force(id) {
+  const f = CARDS[id].force;
+  if (armed !== id) { armed = id; render(); setTimeout(() => { if (armed === id) { armed = null; render(); } }, 4000); return; }
+  armed = null;
+  S.damage += f.cost; S.damages.push([f.item, f.cost]); S.alarms += f.alarm; S.forced[id] = true;
+  if (f.result) solve({ ...f, msg: `${f.label}! 손해 ${won(f.cost)}${f.alarm ? ` · 경보 +${f.alarm}` : ""}.` });
+  else { toast(`${f.msg} 손해 ${won(f.cost)} · 경보 +${f.alarm}`, "bad"); commit(); }
+}
+function toggleSelect(id) {
+  if (!S.started || S.won) return;
+  if (selected.includes(id)) selected = selected.filter((x) => x !== id);
+  else { if (selected.length === 2) selected.shift(); selected.push(id); }
+  render();
+}
+
+/* ---------- overlays ---------- */
+function overlay(html, onMount, cls = "") {
+  $("layer").innerHTML = `<div class="overlay ${cls}" role="dialog" aria-modal="true"><div class="sheet">${html}</div></div>`;
+  const ov = $("layer").firstElementChild;
+  onMount && onMount(ov);
+  ov.querySelector(".btn.go, .btn, button")?.focus({ preventScroll: true });
+  return ov;
+}
+const closeOverlay = () => { $("layer").innerHTML = ""; };
+const onAct = (ov, map) => ov.addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (b && map[b.dataset.act]) map[b.dataset.act](b); });
+const restart = () => { S = fresh(); S.started = true; selected = []; newest = 1; save(); closeOverlay(); render(); window.scrollTo(0, 0); };
+
+const RULES = `<div class="rules">
+  <section><h4>① 카드 펼치기</h4>
+    <p>카드 아래 <span class="r-chip">13 상영 안내판</span> 같은 노란 번호를 누르면 그 카드가 새로 펼쳐집니다.</p>
+    <p>그림 속에 <b>작게 숨은 숫자</b>도 있어요. 그림의 <b>확대</b> 버튼으로 크게 보고 찾은 번호를 아래 <b>번호</b> 칸에 넣은 뒤 <b>카드 펼치기</b>를 누르세요.</p></section>
+  <section><h4>② 카드 색 읽기</h4>
+    <ul class="r-colors">
+      <li><span class="swatch" style="background:var(--item)"></span><b>파랑</b> 물건: 들고 다니며 쓰는 것 (열쇠, 카드키…)</li>
+      <li><span class="swatch" style="background:var(--device)"></span><b>빨강</b> 장치: 무언가를 넣거나 꽂아야 하는 것 (잠긴 문, 거치대…)</li>
+      <li><span class="swatch" style="background:var(--code)"></span><b>노랑</b> 코드: 비밀번호를 입력하는 것</li>
+      <li><span class="swatch" style="background:var(--machine)"></span><b>초록</b> 기계: 직접 조작하는 것</li>
+      <li><span class="swatch" style="background:var(--info)"></span><b>회색</b> 정보·장소: 읽고 단서를 얻는 것</li>
+    </ul></section>
+  <section><h4>③ 조합하기</h4>
+    <p>카드를 눌러 두 장을 고른 뒤 아래 <b>조합하기</b>를 누르세요. 예를 들어 <b>파란 열쇠</b>와 <b>빨간 잠긴 문</b>을 고르면 문이 열리는 식입니다.</p>
+    <p>카드 설명은 무엇과 조합하라고 알려 주지 않아요. 직접 추리해야 합니다.</p></section>
+  <section><h4>④ 코드와 기계</h4>
+    <p>노란 카드는 <b>코드 입력</b>, 초록 카드는 <b>조작하기</b> 버튼을 누릅니다. 답은 보통 카드 <b>두세 장의 정보를 합쳐야</b> 나와요.</p></section>
+  <section><h4>⑤ 시간과 감점</h4>
+    <p>90분 안에 1층 비상 철문까지 나가야 합니다. 틀린 조합 −2분, 틀린 코드 −3분, 힌트 한 단계 −3분.</p>
+    <p>각 카드의 <b>힌트</b> 버튼은 1단계(방향) → 2단계(정답) 순서로 보여 줍니다. 정말 막혔을 때만 쓰세요.</p></section>
+  <section><h4>⑥ 강행과 엔딩</h4>
+    <p>일부 장치에는 <b>강행</b> 버튼이 있어요. 퍼즐을 건너뛸 수 있지만 <b>손해액</b>이 쌓이고, 일부는 <b>경보</b>가 울립니다. 두 번 눌러야 실행돼요.</p>
+    <p>엔딩은 세 가지: 아무것도 안 부수면 <b>깔끔한 탈출</b>, 부순 게 있으면 <b>배상 청구서</b>, 경보 3번 이상이거나 시간이 넘으면 <b>경찰 출동</b>.</p></section>
+  <section><h4>⑦ 카드 정리</h4>
+    <p>다 쓴 카드와 지나온 장소의 카드는 화면 맨 아래 <b>지난 카드</b>로 자동 정리됩니다. 다시 보거나 꺼낼 수 있어요. <b>소지품</b> 표시가 붙은 물건은 계속 들고 다닙니다.</p></section>
+</div>`;
+
+function showIntro(resume) {
+  overlay(`
+    <div class="eyebrow">별빛시네마 · 백화점 8층 · 02:00 · 제한 시간 90:00</div>
+    <h2>엔딩 크레딧</h2>
+    <p>심야 영화 〈마지막 정거장〉을 보다 잠들었다. 눈을 떠 보니 새벽 2시. 상영관은 텅 비었고, 백화점 건물 전체가 잠겼다. 휴대폰 배터리는 0%.</p>
+    <p>03:30이 되면 건물이 <b>심야 경계 모드</b>로 바뀌어, 문 하나만 열려도 경비업체와 경찰이 출동한다. 그 전에 <b>8층 상영관에서 1층 비상 철문까지</b> 내려가야 한다.</p>
+    ${RULES}
+    <div class="row">${resume ? `<button class="btn plain" type="button" data-act="restart">처음부터</button><button class="btn go" type="button" data-act="resume">이어서 하기</button>` : `<button class="btn go" type="button" data-act="restart">탈출 시작</button>`}</div>`,
+  (ov) => onAct(ov, { restart, resume: () => { S.paused = false; save(); closeOverlay(); render(); } }));
+}
+function showRules() {
+  const was = S.paused; S.paused = true; renderClock();
+  overlay(`<div class="eyebrow">규칙</div><h2>이렇게 진행합니다</h2>${RULES}
+    <p class="small">발견한 엔딩: ${endingsFound().length}/3</p>
+    <div class="row"><button class="btn plain" type="button" data-act="reset">처음부터 다시</button><button class="btn go" type="button" data-act="close">닫기</button></div>`,
+  (ov) => onAct(ov, {
+    close: () => { S.paused = was; closeOverlay(); renderClock(); },
+    reset: (b) => { if (b.dataset.armed) restart(); else { b.dataset.armed = "1"; b.textContent = "진행이 모두 사라집니다. 한 번 더 누르세요"; } },
+  }));
+}
+function showHint(id) {
+  const c = CARDS[id];
+  overlay("", (ov) => {
+    const draw = () => {
+      const lv = S.hintLv[id] || 0;
+      ov.querySelector(".sheet").innerHTML = `<div class="eyebrow">${id}번 카드 힌트 · 한 단계 −3:00</div><h2>${c.title}</h2>
+        ${lv >= 1 ? `<div class="hint-step"><small>힌트</small>${c.hints[0]}</div>` : `<p>힌트를 볼 때마다 남은 시간이 3분 줄어듭니다.</p>`}
+        ${lv >= 2 ? `<div class="hint-step"><small>정답</small>${c.hints[1]}</div>` : ""}
+        <div class="row">${lv < 2 ? `<button class="btn" type="button" data-act="more">${lv ? "정답 보기 (−3:00)" : "힌트 보기 (−3:00)"}</button>` : ""}<button class="btn go" type="button" data-act="close">닫기</button></div>`;
+    };
+    draw();
+    onAct(ov, { more: () => { S.hintLv[id] = (S.hintLv[id] || 0) + 1; S.hints++; S.penalty += HINT_COST; save(); renderTray(); renderClock(); draw(); }, close: closeOverlay });
+  });
+}
+function showCode(id) {
+  const c = CARDS[id], len = c.code.length, blank = "_".repeat(len);
+  let val = "";
+  overlay(`<div class="eyebrow">${id}번 · ${len}자리 코드 · 틀리면 −3:00</div><h2>${c.title}</h2>
+    <div class="screen" id="codeScreen">${blank}</div>
+    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join("")}<button type="button" data-k="del" aria-label="지우기">⌫</button><button type="button" data-k="0">0</button><button type="button" class="ok" data-k="ok">확인</button></div>
+    <div class="row"><button class="btn plain" type="button" data-act="close">닫기</button></div>`, (ov) => {
+    const scr = ov.querySelector("#codeScreen");
+    const show = () => { scr.classList.remove("err"); scr.textContent = (val + blank).slice(0, len); };
+    const press = (k) => {
+      if (k === "del") { val = val.slice(0, -1); show(); return; }
+      if (k === "ok") {
+        if (val.length < len) return;
+        if (val === c.code) { closeOverlay(); solve(c.onCode); return; }
+        penalize(CODE_COST, "코드가 틀렸다."); save(); renderTray(); renderClock();
+        scr.textContent = "ERROR"; scr.classList.add("err"); val = ""; setTimeout(show, 900);
+        return;
+      }
+      if (val.length < len) { val += k; show(); }
+    };
+    ov.addEventListener("click", (e) => { const k = e.target.closest("[data-k]")?.dataset.k; if (k) press(k); });
+    onAct(ov, { close: closeOverlay });
+    ov.addEventListener("keydown", (e) => {
+      if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
+      else if (e.key === "Backspace") { press("del"); e.preventDefault(); }
+      else if (e.key === "Enter") { press("ok"); e.preventDefault(); }
+    });
+  });
+}
+function showMachine(id) {
+  const c = CARDS[id];
+  const fail = () => { penalize(CODE_COST, c.machine === "reels" ? "필름이 엉켰다. 다시 감는 데 시간이 걸린다." : "레버가 덜컹 걸렸다."); save(); renderTray(); renderClock(); };
+  if (MACHINES[c.machine]) return MACHINES[c.machine](id, c);
+  if (c.machine === "spot") {
+    overlay(`<div class="eyebrow">${id}번 · 손전등</div><h2>어둠 속 비추기</h2>
+      <p class="small">화면을 누른 채 움직이면 불빛이 따라갑니다. 찾은 번호는 닫은 뒤 번호 칸에 입력하세요.</p>
+      <div class="spot-stage"><svg id="spotSvg" viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg">
+        <defs><radialGradient id="spotG"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+        <mask id="spotMask" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="150"><rect width="240" height="150" fill="#fff"/><circle id="spotC" cx="40" cy="110" r="24" fill="url(#spotG)"/></mask></defs>
+        ${ZONE_SCENE()}<rect width="240" height="150" fill="#020203" mask="url(#spotMask)"/>
+      </svg></div>
+      <div class="row"><button class="btn go" type="button" data-act="close">닫기</button></div>`,
+    (ov) => {
+      const sv = ov.querySelector("#spotSvg"), c0 = ov.querySelector("#spotC");
+      const move = (e) => {
+        const p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+        const m = sv.getScreenCTM(); if (!m) return;
+        const q = p.matrixTransform(m.inverse());
+        c0.setAttribute("cx", q.x.toFixed(1)); c0.setAttribute("cy", q.y.toFixed(1));
+      };
+      sv.addEventListener("pointerdown", (e) => { sv.setPointerCapture(e.pointerId); move(e); });
+      sv.addEventListener("pointermove", move);
+      onAct(ov, { close: closeOverlay });
+    }, "wide");
+    return;
+  }
+  if (c.machine === "reels") {
+    overlay(`<div class="eyebrow">${id}번 · 영사기 · 틀리면 −3:00</div><h2>필름 릴 걸기</h2>
+      <div class="reels">${REELS.map(([n, art]) => `<figure>${ART[art]()}<figcaption>릴 ${n}</figcaption></figure>`).join("")}</div>
+      <div class="machine-grid">${[1, 2, 3].map((i) => `<label class="slot">${i}번째<select id="reel${i}"><option value="">선택</option>${REELS.map(([n]) => `<option value="${n}">릴 ${n}</option>`).join("")}</select></label>`).join("")}</div>
+      <div class="row"><button class="btn plain" type="button" data-act="close">닫기</button><button class="btn go" type="button" data-act="run">영사 시작</button></div>`,
+    (ov) => onAct(ov, {
+      close: closeOverlay,
+      run: () => {
+        const v = [1, 2, 3].map((i) => ov.querySelector("#reel" + i).value);
+        if (v.some((x) => !x) || new Set(v).size < 3) { toast("릴 세 개를 서로 다르게 거세요."); return; }
+        if (v.join("") === REEL_ANSWER) { closeOverlay(); solve(c.onSolve); } else fail();
+      },
+    }), "wide");
+  } else {
+    const pos = ["up", "up", "up"];
+    overlay(`<div class="eyebrow">${id}번 · 레버 패널 · 틀리면 −3:00</div><h2>레버 맞추기</h2>
+      <p class="small">레버를 눌러 올림/내림을 바꾼 뒤 '당기기'.</p>
+      <div class="machine-grid">${[0, 1, 2].map((i) => `<button class="lever" type="button" data-lever="${i}"><span class="stick"></span>L${i + 1} <span data-lbl>올림</span></button>`).join("")}</div>
+      <div class="row"><button class="btn plain" type="button" data-act="close">닫기</button><button class="btn go" type="button" data-act="pull">당기기</button></div>`,
+    (ov) => {
+      ov.addEventListener("click", (e) => {
+        const l = e.target.closest("[data-lever]"); if (!l) return;
+        const i = +l.dataset.lever; pos[i] = pos[i] === "up" ? "down" : "up";
+        l.classList.toggle("down", pos[i] === "down"); l.querySelector("[data-lbl]").textContent = pos[i] === "up" ? "올림" : "내림";
+      });
+      onAct(ov, { close: closeOverlay, pull: () => { if (pos.join() === LEVER_ANSWER.join()) { closeOverlay(); solve(c.onSolve); } else fail(); } });
+    });
+  }
+}
+const ZOOMS = [1, 1.5, 2, 3];
+function showArt(id) {
+  const c = CARDS[id]; let zi = 0;
+  overlay(`<div class="eyebrow">${id}번 · ${c.title}</div><div class="lb-stage" id="lbStage">${ART[c.art]()}</div>
+    <div class="row between"><div class="zoom-ctl"><button class="btn plain" type="button" data-z="-1" aria-label="축소">−</button><span id="zLbl">100%</span><button class="btn plain" type="button" data-z="1" aria-label="확대">+</button></div><button class="btn go" type="button" data-act="close">닫기</button></div>`, (ov) => {
+    const set = () => { ov.querySelector("#lbStage").style.setProperty("--z", ZOOMS[zi]); ov.querySelector("#zLbl").textContent = ZOOMS[zi] * 100 + "%"; };
+    ov.addEventListener("click", (e) => { const z = e.target.closest("[data-z]"); if (z) { zi = Math.min(3, Math.max(0, zi + +z.dataset.z)); set(); } });
+    onAct(ov, { close: closeOverlay });
+  }, "wide");
+}
+function showCardView(id) {
+  overlay(`<div class="eyebrow">지난 카드 · ${LOCS[CARDS[id].l]}</div><div class="view-card">${cardHTML(id, true)}</div>
+    <div class="row"><button class="btn plain" type="button" data-act="restore">다시 꺼내기</button><button class="btn go" type="button" data-act="close">닫기</button></div>`,
+  (ov) => {
+    ov.addEventListener("click", (e) => { const h = e.target.closest("[data-hint]"); if (h) showHint(+h.dataset.hint); const z = e.target.closest("[data-zoom]"); if (z) showArt(+z.dataset.zoom); });
+    onAct(ov, { restore: () => { addCard(id); closeOverlay(); commit(id); }, close: closeOverlay });
+  });
+}
+const ENDINGS = {
+  clean: ["깔끔한 탈출", "아침에 출근한 보안팀에 사정을 설명하고 경위서 한 장을 썼다. \"다음엔 알람 맞추고 보세요.\" 직원이 웃으며 첫차 시간을 알려 줬다."],
+  bill: ["배상 청구서", "무사히 집에 왔다. 그리고 일주일 뒤, 백화점에서 등기 우편이 도착했다. 영화표는 15,000원이었는데…"],
+  police: ["경찰 출동", "철문을 연 순간 경비업체 차와 경찰차가 동시에 도착했다. 파출소에서 진술서를 쓰고 훈방됐지만, 해가 다 뜬 뒤에야 집에 갔다."],
+};
+function finish() {
+  const e = S.alarms >= 3 || remaining() <= 0 ? "police" : S.damage > 0 ? "bill" : "clean";
+  S.ending = e; recordEnding(e); save();
+  setTimeout(showWin, 1200);
+}
+function showWin() {
+  const [title, story] = ENDINGS[S.ending];
+  const bill = S.damages.length ? `<table class="bill">${S.damages.map(([n, v]) => `<tr><td>${n}</td><td>${won(v)}</td></tr>`).join("")}<tr class="total"><td>합계</td><td>${won(S.damage)}</td></tr></table>` : "";
+  overlay(`<div class="eyebrow">ENDING · 발견한 엔딩 ${endingsFound().length}/3</div>
+    <span class="ending-tag">${title}</span><h2>${S.ending === "clean" ? "아무것도 부수지 않고 나왔다" : S.ending === "bill" ? "손해배상 청구서" : "새벽의 파출소"}</h2>
+    <p>${story}</p>${bill}
+    <div class="score">
+      <div><b>${fmt(Math.max(0, remaining()))}</b><small>남은 시간</small></div>
+      <div><b>${S.hints}</b><small>본 힌트</small></div>
+      <div><b>${fmt(S.penalty)}</b><small>감점</small></div>
+      <div><b>${S.alarms}</b><small>경보</small></div>
+      <div><b>${won(S.damage)}</b><small>손해액</small></div>
+      <div><b>${S.seen.includes(97) ? "발견" : "못 찾음"}</b><small>숨은 휴게실</small></div>
+    </div>
+    <div class="row"><button class="btn plain" type="button" data-act="close">카드 다시 보기</button><button class="btn go" type="button" data-act="again">다시 하기</button></div>`,
+  (ov) => onAct(ov, { close: closeOverlay, again: restart }));
+}
+function showTimeout() {
+  S.timeoutShown = true; save();
+  overlay(`<div class="eyebrow">03:30 · 심야 경계 모드</div><h2>경계 모드가 켜졌다</h2>
+    <p>이제 문을 여는 순간 출동이다. 그래도 끝까지 나갈 수는 있다. 이대로 탈출하면 경찰 출동 엔딩이 된다.</p>
+    <div class="row"><button class="btn plain" type="button" data-act="again">처음부터</button><button class="btn go" type="button" data-act="close">계속 풀기</button></div>`,
+  (ov) => onAct(ov, { close: closeOverlay, again: restart }));
+}
+
+/* ---------- events ---------- */
+$("board").addEventListener("click", (e) => {
+  const t = e.target, hit = (s) => t.closest(s);
+  let el;
+  if ((el = hit("[data-flip]"))) return flip(el.dataset.flip);
+  if ((el = hit("[data-code]"))) return S.started && !S.won && showCode(+el.dataset.code);
+  if ((el = hit("[data-machine]"))) return S.started && !S.won && showMachine(+el.dataset.machine);
+  if ((el = hit("[data-force]"))) return S.started && !S.won && force(+el.dataset.force);
+  if ((el = hit("[data-hint]"))) return showHint(+el.dataset.hint);
+  if ((el = hit("[data-dismiss]"))) { discard([+el.dataset.dismiss]); return commit(); }
+  if ((el = hit("[data-zoom]"))) return showArt(+el.dataset.zoom);
+  if ((el = hit(".card.pick"))) toggleSelect(+el.dataset.id);
+});
+$("board").addEventListener("keydown", (e) => { const c = e.target.closest(".card.pick"); if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleSelect(+c.dataset.id); } });
+$("goneList").addEventListener("click", (e) => { const v = e.target.closest("[data-view]"); if (v) showCardView(+v.dataset.view); });
+$("flipForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("flipNum").value.trim(); $("flipNum").value = ""; flip(v); });
+$("combineBtn").addEventListener("click", combine);
+$("pauseBtn").addEventListener("click", () => { if (!S.started || S.won) return; S.paused = !S.paused; save(); renderClock(); toast(S.paused ? "일시정지." : "다시 시작."); });
+$("rulesBtn").addEventListener("click", showRules);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("layer").innerHTML && S.started && !document.querySelector("[data-act='resume']")) closeOverlay(); });
+
+setInterval(() => {
+  if (!S.started || S.paused || S.won || document.hidden) return;
+  S.elapsed++;
+  const r = remaining();
+  for (const [t, msg] of EVENTS) if (r <= t && !S.events.includes(t)) { S.events.push(t); toast(msg, "warn"); }
+  renderClock();
+  if (S.elapsed % 5 === 0) save();
+  if (r <= 0 && !S.timeoutShown && !$("layer").innerHTML) showTimeout();
+}, 1000);
+
+/* ---------- boot ---------- */
+function showSplash(next) {
+  overlay(`<div class="eyebrow">PRESENTED BY</div>
+    <h2>이것은 김수호 이몸이 만든 것이니라.</h2>
+    <p style="font-size:22px;font-weight:900">유남생?</p>
+    <div class="row"><button class="btn go" type="button" data-act="ok">예, 알겠습니다</button></div>`,
+  (ov) => onAct(ov, { ok: next }));
+}
+function start(data) {
+  const saved = (data && data.S) || load();
+  if (saved && saved.started) { S = Object.assign(fresh(), saved); if (!S.won) { S.paused = true; render(); showSplash(() => showIntro(true)); } else render(); }
+  else { render(); showSplash(() => showIntro(false)); }
+}
+window.claude?.hot?.snapshot?.(() => ({ S }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>
