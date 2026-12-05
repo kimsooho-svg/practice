@@ -943,7 +943,8 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
         if (y < my) ny = y - open * lever * lever * AL * 0.12;
         else if (t > 0.9) ny = y + open * lever * lever * AL * 0.025;
       }
-      p[i + 1] = ny; p[i + 2] += z * (zf - 1);
+      const k = A.bulge ? bulgeK(x) : 0;
+      p[i + 1] = ny * (1 + k); p[i + 2] += z * (zf - 1 + k);
     }
   }
   const aimaraSkin = new THREE.TextureLoader().load('aimara-skin.jpg', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; });
@@ -1088,7 +1089,12 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
   }
   function animateAimaraGLB() {
     const g = aimaraGLB.mesh.geometry, p = g.attributes.position.array, b = aimaraGLB.base;
-    for (let i = 0; i < p.length; i += 3) p[i + 2] = b[i + 2] + aimara.sway(b[i]);
+    const bulging = !!A.bulge;
+    for (let i = 0; i < p.length; i += 3) {
+      const k = bulging ? bulgeK(b[i]) : 0;
+      p[i + 1] = b[i + 1] * (1 + k);
+      p[i + 2] = b[i + 2] * (1 + k) + aimara.sway(b[i]);
+    }
     g.attributes.position.needsUpdate = true;
     g.computeVertexNormals();
     smoothSeams(g, aimaraGLB.seams);
@@ -1155,12 +1161,16 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
   const PLECO_CUT = -1;
   pleco.cutX = null;
   pleco.deform = (p, b) => {
-    if (pleco.cutX === null) return;
-    for (let i = 0; i < p.length; i += 3) if (b[i] < pleco.cutX) {
-      p[i] = pleco.cutX; p[i + 1] = pShift + (b[i + 1] - pShift) * 0.25; p[i + 2] *= 0.25;
+    // animate() only rewrites z, so x and y are restored here every frame; otherwise a re-added pleco keeps the stump
+    for (let i = 0; i < p.length; i += 3) {
+      // a torn edge is ragged: each vertex near the cut gets its own fixed jag
+      const jag = pleco.cutX !== null ? (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 : 0;
+      if (pleco.cutX !== null && b[i] < pleco.cutX + 0.7 * jag) {
+        p[i] = pleco.cutX + 0.7 * jag - 0.3; p[i + 1] = pShift + (b[i + 1] - pShift) * (0.25 + 0.5 * jag); p[i + 2] *= 0.25 + 0.5 * jag;
+      } else { p[i] = b[i]; p[i + 1] = b[i + 1]; }
     }
   };
-  const woundGeo = new THREE.CircleGeometry(1.2, 20); woundGeo.rotateY(-Math.PI / 2); woundGeo.scale(1, 0.75, 1.75);
+  const woundGeo = new THREE.CircleGeometry(1.25, 20); woundGeo.rotateY(-Math.PI / 2); woundGeo.scale(1, 0.85, 1.9);
   const wound = new THREE.Mesh(woundGeo, new THREE.MeshStandardMaterial({ color: 0x8a1c16, roughness: 0.6, side: THREE.DoubleSide }));
   wound.position.set(PLECO_CUT - 0.05, pShift + 0.25, 0); wound.visible = false; pleco.group.add(wound);
   function tearPleco(torn) {
@@ -1268,12 +1278,17 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     m.rotation.x = -Math.PI / 2; m.position.set(x, TANK.water + 0.2, z); scene.add(m);
     ripples.push({ m, t: 0 });
   }
-  function burst(pos, n) {
-    const p = new Float32Array(n * 3), v = [];
-    for (let i = 0; i < n; i++) { p.set([pos.x, pos.y, pos.z], i * 3); v.push(new V3(rand(-1, 1), rand(-0.5, 1), rand(-1, 1)).multiplyScalar(rand(2, 6))); }
+  // opts: color, life (s), speed, size, sink (scales drift down and settle on the sand), up (sand kicked upward)
+  function burst(pos, n, o = {}) {
+    const p = new Float32Array(n * 3), v = [], spd = o.speed || 1;
+    for (let i = 0; i < n; i++) {
+      p.set([pos.x, pos.y, pos.z], i * 3);
+      v.push(new V3(rand(-1, 1), o.up ? rand(0.4, 1.4) : rand(-0.5, 1), rand(-1, 1)).multiplyScalar(rand(2, 6) * spd));
+    }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-    const pts = new THREE.Points(g, flakeMat.clone()); scene.add(pts);
-    bursts.push({ pts, v, t: 0 });
+    const mat = flakeMat.clone(); if (o.color) mat.color.set(o.color); if (o.size) mat.size = o.size;
+    const pts = new THREE.Points(g, mat); scene.add(pts);
+    bursts.push({ pts, v, t: 0, life: o.life || 2.5, sink: !!o.sink });
   }
   function removeFood(f) {
     f.alive = false;
@@ -1313,9 +1328,10 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     plecoNote.textContent = P.gone ? '꼬리를 뜯어먹히고 머리만 남았어요…' : '이끼 담당 · 바닥과 유리면을 돌아다님';
   }
   function plecoHunt() {
-    if (P.held) { toast('아이마라가 아직 비파를 물고 있어요'); return; }
+    if (P.held || A.mode === 'tear' || A.mode === 'swallow') { toast('아이마라가 아직 비파를 먹고 있어요'); return; }
     if (P.gone) {
-      P.gone = false; P.held = false; P.remains = null; tearPleco(false); pleco.group.visible = true;
+      P.gone = false; P.held = false; P.remains = null; P.alarm = 0; tearPleco(false); pleco.group.visible = true;
+      if (tailChunk) { scene.remove(tailChunk.grp); tailChunk = null; }
       P.mode = 'floor'; P.moving = false; P.food = null; P.timer = 2;
       P.pos.set(rand(20, 60), 0, rand(8, 22)); P.pos.y = sandH(P.pos.x, P.pos.z);
       setHuntButton(); toast('새 알비노 나비비파를 넣었어요');
@@ -1420,10 +1436,16 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     for (let i = bursts.length - 1; i >= 0; i--) {
       const b = bursts[i]; b.t += dt;
       const p = b.pts.geometry.attributes.position.array;
-      b.v.forEach((v, k) => { v.multiplyScalar(1 - dt * 1.5); v.y -= dt * 1.2; p[k * 3] += v.x * dt; p[k * 3 + 1] += v.y * dt; p[k * 3 + 2] += v.z * dt; });
+      b.v.forEach((v, k) => {
+        v.multiplyScalar(1 - dt * (b.sink ? 2.4 : 1.5)); v.y -= dt * (b.sink ? 2.2 : 1.2);
+        if (b.sink) { v.x += Math.sin(b.t * 3 + k) * dt * 0.6; v.z += Math.cos(b.t * 2.6 + k) * dt * 0.6; }   // scales flutter as they fall
+        p[k * 3] += v.x * dt; p[k * 3 + 1] += v.y * dt; p[k * 3 + 2] += v.z * dt;
+        const fy = sandH(p[k * 3], p[k * 3 + 2]) + 0.15;
+        if (p[k * 3 + 1] < fy) { p[k * 3 + 1] = fy; v.set(0, 0, 0); }
+      });
       b.pts.geometry.attributes.position.needsUpdate = true;
-      b.pts.material.opacity = Math.max(0, 0.9 - b.t / 2.5);
-      if (b.t > 2.5) { scene.remove(b.pts); bursts.splice(i, 1); }
+      b.pts.material.opacity = Math.max(0, 0.9 * (1 - ss(b.life * 0.6, b.life, b.t)));
+      if (b.t > b.life) { scene.remove(b.pts); bursts.splice(i, 1); }
     }
     for (let i = ripples.length - 1; i >= 0; i--) {
       const r = ripples[i]; r.t += dt;
@@ -1455,8 +1477,11 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     A.hunger = Math.max(0, A.hunger - ({ goldfish: 22, loach: 35, pellet: 3, pleco: 25 })[kind]);
     if (f.type === 'pleco') {
       // too big to swallow: it clamps onto the tail and shakes until the tail tears off
-      P.gone = true; P.held = true; P.food = null; P.moving = false;
-      A.mode = 'tear'; A.tearT = 0; A.prey = null; A.want = 0; A.nextFlake = 0.3;
+      P.gone = true; P.held = true; P.food = null; P.moving = false; P.alarm = 1;
+      A.mode = 'tear'; A.tearT = 0; A.prey = null; A.want = 0; A.nextFlake = 0.3; A.shake = 0;
+      // impact: a puff of sand if it was taken off the bottom, and the first loose scales
+      if (P.pos.y - sandH(P.pos.x, P.pos.z) < 3) burst(P.pos.clone().setY(sandH(P.pos.x, P.pos.z) + 0.3), 30, { color: 0xb46a4c, up: true, speed: 0.8, life: 3.2, size: 0.42 });
+      burst(f.pos.clone(), 10, { color: 0xf3e6b0, sink: true, life: 8, speed: 0.8, size: 0.3 });
       toast('아이마라가 비파 꼬리를 물었어요!');
       return;
     }
@@ -1466,7 +1491,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     else { A.pelletEaten = (A.pelletEaten || 0) + 1; if (A.pelletEaten === 1) toast('아이마라가 사료를 받아먹어요'); A.timer = 0.6; }
     A.mode = 'chew'; A.prey = null; A.want = 0;
   }
-  const HUNT = ['ambush', 'stalk', 'strike', 'recover', 'forage', 'curious'];
+  const HUNT = ['ambush', 'stalk', 'coil', 'strike', 'recover', 'forage', 'curious'];
   function restTime() { return A.night ? rand(1, 4) : A.hunger > 75 ? rand(3, 8) : rand(6, 20); }
   // curiosity: swim to a tapped spot / the finger on the glass and face it
   function curiousStep(dt) {
@@ -1491,8 +1516,12 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
       } else if (A.mode === 'recover') {
         A.want = 0.3; A.turn = 1;
         if (A.timer <= 0) A.mode = 'ambush';
+      } else if (A.mode === 'coil') {
+        // wind-up: it eases back a touch and draws its body into an S, then lets go
+        A.coilT += dt; A.want = -1.6; A.turn = 2.4;
+        if (A.coilT >= (f.type === 'pleco' ? 0.55 : 0.22)) { A.mode = 'strike'; A.strikeT = 0.38; f.dodge = f.type === 'goldfish' && Math.random() < 0.3; }
       } else if (d < 9.5 && A.head.dot(dir) > 0.82) {
-        A.mode = 'strike'; A.strikeT = 0.38; f.dodge = Math.random() < 0.3;
+        A.mode = 'coil'; A.coilT = 0;
       } else if (f.type === 'pleco') { A.mode = 'stalk'; A.want = d > 25 ? 6 : 3.6; A.turn = 1.9; }   // a pleco never swims into range: go after it
       else if (d < 34) { A.mode = 'stalk'; A.want = 3.2; A.turn = 1.7; }
       else { A.mode = 'ambush'; A.want = 0; A.turn = 0.9; }
@@ -1508,31 +1537,115 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     const fwd = new V3().crossVectors(A.dir, UP).normalize();   // the pleco hangs crosswise in the jaws
     return { mouth: aimaraHead().addScaledVector(A.dir, 0.6), fwd };
   }
-  function tearStep(dt, time) {
-    A.tearT += dt; A.speed = 0;
-    const fade = 1 - ss(1.8, 2.4, A.tearT), shake = Math.sin(A.tearT * 19) * 0.42 * fade;
+  // three bouts of head-shaking with short holds between them, each harder than the last: [start, end, amplitude, frequency]
+  const SHAKE_BOUTS = [[0.3, 1.0, 0.38, 16], [1.35, 2.1, 0.48, 19], [2.45, 2.95, 0.62, 23]];
+  const RIP_AT = 2.95;
+  function shakeAt(T) {
+    for (const [s, e, a, f] of SHAKE_BOUTS) if (T >= s && T <= e) {
+      const u = (T - s) / (e - s);
+      return { v: Math.sin((T - s) * f) * a * Math.pow(Math.sin(Math.PI * u), 0.5), on: true };
+    }
+    return { v: 0, on: false };
+  }
+  function poseAimara(yawOffset, rollOffset) {
     aimara.group.position.copy(A.pos);
     quatFromBasis(A.dir, UP, aimara.group.quaternion);
-    aimara.group.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), shake));
-    aimara.phase += dt * 16; aimara.amp = 1.4 * fade + 0.2; aimara.bend = Math.sin(A.tearT * 19 + 1.2) * 7 * fade;
-    A.gape = 0.35; A.breath = (Math.sin(time * 6) + 1) / 2;
-    if (useScan) animateAimaraGLB(); else aimara.animate(time, 0.4);
-    if (A.tearT > A.nextFlake && A.tearT < 2.4) {
-      A.nextFlake += 0.35;
-      burst(plecoBiteSpot().mouth, 8); bursts[bursts.length - 1].pts.material.color.set(0xf3e6b0);
+    if (yawOffset) aimara.group.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), yawOffset));
+    if (rollOffset) aimara.group.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), rollOffset));
+  }
+  function tearStep(dt, time) {
+    A.tearT += dt; const T = A.tearT;
+    // the strike's momentum carries it forward a little before it digs in
+    if (T < 0.3) { A.pos.addScaledVector(A.dir, (1 - T / 0.3) * 14 * dt); A.pos.y = Math.max(A.pos.y, sandH(A.pos.x, A.pos.z) + REST_Y); }
+    A.speed = 0;
+    const sh = shakeAt(T);
+    A.shake = sh.v;
+    const roll = T > 1.35 && T < 2.1 ? Math.sin(T * 9) * 0.32 * Math.sin(Math.PI * (T - 1.35) / 0.75) : 0;
+    poseAimara(sh.v, roll);
+    aimara.phase += dt * (sh.on ? 18 : 4); aimara.amp = sh.on ? 1.6 : 0.7;
+    aimara.bend = sh.on ? Math.sin(T * 19 + 1.2) * 8 : aimara.bend * (1 - dt * 4);
+    A.gape = sh.on ? 0.42 : 0.32; A.breath = (Math.sin(time * 7) + 1) / 2;
+    if (useScan) animateAimaraGLB(); else aimara.animate(time, 0.45);
+    if (sh.on && T > A.nextFlake) {
+      A.nextFlake = T + 0.18;
+      burst(plecoBiteSpot().mouth, 5, { color: 0xf3e6b0, sink: true, life: 8, speed: 0.6, size: 0.3 });
     }
-    if (A.tearT >= 2.4) {
-      const spot = plecoBiteSpot();
-      tearPleco(true);
-      P.held = false;
-      P.remains = { v: new V3(spot.fwd.x * 6, 2, spot.fwd.z * 6), roll: 0, rest: false, fwd: spot.fwd };
-      burst(spot.mouth, 34); bursts[bursts.length - 1].pts.material.color.set(0xf0d8a8);
-      setHuntButton(); toast('아이마라가 비파의 꼬리를 뜯어먹었어요… 머리만 남았어요');
-      A.mode = 'chew'; A.timer = 7;
+    if (T >= RIP_AT) ripPleco();
+  }
+  // the torn-off tail stays in the jaws as its own piece and is worked down in gulps
+  let tailChunk = null;
+  function makeTailChunk() {
+    const g = pleco.geo.clone(), pa = g.attributes.position.array, b = pleco.base;
+    for (let i = 0; i < pa.length; i += 3) {
+      if (b[i] > PLECO_CUT) { pa[i] = PLECO_CUT; pa[i + 1] = pShift + (b[i + 1] - pShift) * 0.25; pa[i + 2] = b[i + 2] * 0.25; }
+      else { pa[i] = b[i]; pa[i + 1] = b[i + 1]; pa[i + 2] = b[i + 2]; }
+    }
+    g.computeVertexNormals();
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(g, pleco.body.material));
+    const tf = pleco.fins.find(f => f.kind === 'tail');
+    const fin = new THREE.Mesh(tf.mesh.geometry.clone(), tf.mesh.material); fin.position.set(tf.mesh.position.x, tf.mesh.position.y, 0); grp.add(fin);
+    const cut = new THREE.Mesh(woundGeo, wound.material); cut.rotation.y = Math.PI; cut.position.set(PLECO_CUT + 0.05, pShift + 0.25, 0); grp.add(cut);
+    scene.add(grp);
+    return { grp, s: 0, sTarget: 0 };
+  }
+  function ripPleco() {
+    const spot = plecoBiteSpot();
+    tearPleco(true);
+    tailChunk = makeTailChunk();
+    // the head half is flung off sideways by the last shake, spinning
+    P.held = false;
+    const side = Math.sign(A.shake || 1);
+    P.remains = { v: spot.fwd.clone().multiplyScalar(10 * side).add(new V3(0, 4, 0)), roll: 0, spin: rand(7, 11) * (Math.random() < 0.5 ? -1 : 1), yaw: 0, yawSpin: rand(-3, 3), rest: false, bounced: false, fwd: spot.fwd.clone(), t: 0, twitches: [1.2, 3.2, 6.5] };
+    burst(spot.mouth, 30, { color: 0xf0d8a8, sink: true, life: 10, speed: 1.2, size: 0.32 });
+    burst(spot.mouth, 18, { color: 0x9a3a2c, life: 2.2, speed: 0.5, size: 0.5 });
+    setHuntButton(); toast('아이마라가 비파의 꼬리를 뜯어냈어요…');
+    A.mode = 'swallow'; A.swT = 0; A.gulps = [0.7, 1.7, 2.7, 3.6]; A.shake = 0;
+  }
+  function swallowStep(dt, time) {
+    A.swT += dt; const T = A.swT; A.speed = 0;
+    let gape = 0.08, jerk = 0;
+    for (const g of A.gulps) {
+      const u = T - g;
+      if (u >= 0 && u < 0.45) {
+        gape = Math.max(gape, 0.55 * Math.sin(Math.PI * Math.min(1, u / 0.45)));
+        jerk = Math.max(jerk, Math.sin(Math.PI * u / 0.45));
+        if (u < dt * 1.5 && tailChunk) { tailChunk.sTarget = Math.min(1, tailChunk.sTarget + 0.25); A.bulge = { t: 0 }; }
+      }
+    }
+    A.gape = gape; A.breath = (Math.sin(time * 5) + 1) / 2 * 0.8 + 0.2;
+    // a short forward lunge of the head on every gulp
+    poseAimara(0, 0);
+    aimara.group.position.addScaledVector(A.dir, jerk * 0.5);
+    aimara.phase += dt * 3; aimara.amp = 0.35; aimara.bend *= 1 - dt * 3;
+    if (useScan) animateAimaraGLB(); else aimara.animate(time, 0.2);
+    if (tailChunk) {
+      const C = tailChunk; C.s += (C.sTarget - C.s) * Math.min(1, dt * 6);
+      const { mouth, fwd } = plecoBiteSpot();
+      const qc = quatFromBasis(fwd, UP, new THREE.Quaternion());
+      const qa = quatFromBasis(A.dir.clone().negate(), UP, new THREE.Quaternion());
+      C.grp.quaternion.slerpQuaternions(qc, qa, Math.min(1, C.s * 2.2));      // turned lengthwise first, then drawn in
+      const anchor = mouth.addScaledVector(A.dir, -C.s * 5);
+      C.grp.position.copy(anchor).add(new V3(3, 0, 0).applyQuaternion(C.grp.quaternion));
+      C.grp.scale.setScalar(1 - 0.85 * C.s);
+      if (C.s > 0.97) { scene.remove(C.grp); C.grp.children[0].geometry.dispose(); tailChunk = null; }
+    }
+    if (T > 4.4) {
+      if (tailChunk) { scene.remove(tailChunk.grp); tailChunk = null; }
+      toast('꼬리를 다 삼켰어요. 비파는 머리만 남았어요…');
+      A.mode = 'chew'; A.timer = 3; A.prey = null;
     }
   }
+  // a lump that slides from the throat toward the belly after each gulp
+  function bulgeK(x) {
+    if (!A.bulge) return 0;
+    const xb = AL / 2 - 4 - A.bulge.t * 18;
+    return 0.16 * Math.sin(Math.PI * A.bulge.t) * Math.exp(-((x - xb) ** 2) / 16);
+  }
   function updateAimara(dt, time) {
+    if (A.bulge) { A.bulge.t += dt / 1.3; if (A.bulge.t >= 1) A.bulge = null; }
     if (A.mode === 'tear') { tearStep(dt, time); return; }
+    if (A.mode === 'swallow') { swallowStep(dt, time); return; }
     A.timer -= dt;
     const floorY = sandH(A.pos.x, A.pos.z) + REST_Y;
     if (A.prey && !A.prey.alive) A.prey = null;
@@ -1568,7 +1681,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     }
     const hunting = !!A.prey || A.mode === 'curious';
     limitPitch(A.head, hunting ? 0.7 : 0.25);
-    const rate = A.mode === 'strike' ? 12 : A.mode === 'dash' ? 3 : A.mode === 'forage' ? 1.6 : 0.9;
+    const rate = A.mode === 'strike' ? 12 : A.mode === 'coil' ? 5 : A.mode === 'dash' ? 3 : A.mode === 'forage' ? 1.6 : 0.9;
     A.speed += (A.want - A.speed) * Math.min(1, dt * rate);
     // the body follows the intended heading through a damped spring, so turns ease in and out
     const k = A.mode === 'strike' ? 110 : A.mode === 'dash' ? 35 : 9, damp = 2 * Math.sqrt(k) * 0.95;
@@ -1595,13 +1708,20 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     const roll = clamp(-A.yawRate * 0.14, -0.35, 0.35);
     aimara.group.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), roll));
     // tail beat: slow lazy undulation at rest, strong beats when fast; C-bend while turning
-    aimara.phase += dt * (1.3 + A.speed * 0.55);
-    aimara.amp += ((0.22 + Math.min(A.speed * 0.12, 3.2)) - aimara.amp) * Math.min(1, dt * 3);
+    if (A.mode === 'coil') {
+      // hold the wave still at a deep S while it winds up
+      aimara.phase += dt * 0.8;
+      aimara.amp += (2.4 - aimara.amp) * Math.min(1, dt * 8);
+    } else {
+      aimara.phase += dt * (1.3 + Math.abs(A.speed) * 0.55);
+      aimara.amp += ((0.22 + Math.min(Math.abs(A.speed) * 0.12, 3.2)) - aimara.amp) * Math.min(1, dt * 3);
+    }
     aimara.bend += (clamp(-A.yawRate * 3.2, -10, 10) - aimara.bend) * Math.min(1, dt * 6);
     // breathing and jaw: slow gill pumping, a wide gape on strikes, chewing after a meal
     A.breath = (Math.sin(time * (A.speed > 3 ? 6 : 3.6)) + 1) / 2;
     let gapeT = 0.04 + 0.05 * A.breath;
     if (A.mode === 'strike') gapeT = 1;
+    else if (A.mode === 'coil') gapeT = 0.3;
     else if (A.mode === 'chew') gapeT = 0.12 + 0.2 * Math.max(0, Math.sin(time * 7));
     else if (A.mode === 'forage' && A.prey && A.prey.pos.distanceTo(aimaraHead()) < 7) gapeT = 0.7;
     A.gape += (gapeT - A.gape) * Math.min(1, dt * (gapeT > A.gape ? 16 : 5));
@@ -1630,33 +1750,55 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
   function updatePleco(dt, time) {
     if (P.gone) {
       if (P.held) {
-        // dangling from the aimara's jaws by the tail, still struggling
+        // hanging crosswise from the jaws by the tail: it whips around with every shake, a beat behind the
+        // aimara's head, and thrashes hardest in the pauses between shakes
         const { mouth, fwd } = plecoBiteSpot();
-        P.pos.copy(mouth).addScaledVector(fwd, 3);       // the bite point (local x = -3) sits in the mouth
+        const lagTwist = -(A.shake || 0) * 1.5, shaking = Math.abs(A.shake || 0) > 0.02;
+        const q = quatFromBasis(fwd, UP, new THREE.Quaternion());
+        q.multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), lagTwist * 0.6));
+        q.multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), lagTwist + Math.sin(time * 23) * (shaking ? 0.15 : 0.4)));
+        pleco.group.quaternion.copy(q);
+        P.pos.copy(mouth).add(new V3(3, 0, 0).applyQuaternion(q));   // the bite point (local x = -3) stays in the mouth
         pleco.group.position.copy(P.pos);
-        quatFromBasis(fwd, UP, pleco.group.quaternion);
-        pleco.phase += dt * 14; pleco.amp = 0.6;
-        pleco.animate(time, 0.4);
+        pleco.phase += dt * (shaking ? 10 : 22); pleco.amp = shaking ? 0.35 : 0.85;
+        pleco.animate(time, 0.6);
+        const sail = pleco.fins.find(f => f.sail); if (sail) sail.mesh.scale.y = 1.3;   // spines locked up in defence
       } else if (P.remains) {
-        // the head half sinks and comes to rest on its side
-        const R = P.remains;
+        // the head half tumbles down, bounces once off the sand, rolls onto its side and twitches a few times
+        const R = P.remains; R.t += dt;
         if (!R.rest) {
-          R.v.multiplyScalar(1 - dt * 2); R.v.y -= 90 * dt;
+          R.v.multiplyScalar(1 - dt * 1.6); R.v.y -= 60 * dt;
           P.pos.addScaledVector(R.v, dt);
           P.pos.x = clamp(P.pos.x, -70, 70); P.pos.z = clamp(P.pos.z, -26, 27);
+          R.roll += R.spin * dt; R.yaw += R.yawSpin * dt; R.spin *= 1 - dt * 0.8;
           const floorY = sandH(P.pos.x, P.pos.z) + 0.6;
-          if (P.pos.y <= floorY) { P.pos.y = floorY; R.rest = true; }
+          if (P.pos.y <= floorY) {
+            P.pos.y = floorY;
+            if (!R.bounced && R.v.y < -6) {
+              R.bounced = true; R.v.y *= -0.3; R.v.x *= 0.4; R.v.z *= 0.4; R.spin *= 0.5;
+              burst(P.pos.clone(), 16, { color: 0xb46a4c, up: true, speed: 0.45, life: 2.6, size: 0.4 });
+            } else {
+              R.rest = true; R.t = 0;
+              R.restRoll = Math.round((R.roll - 1.25) / Math.PI) * Math.PI + 1.25;   // settle on the nearer side
+            }
+          }
+        } else {
+          R.roll += (R.restRoll - R.roll) * Math.min(1, dt * 3);
         }
-        R.roll += (1.25 - R.roll) * Math.min(1, dt * 2);
-        pleco.group.position.copy(P.pos);
-        quatFromBasis(R.fwd, UP, pleco.group.quaternion);
+        let flap = 0, hop = 0;
+        if (R.rest) for (const tw of R.twitches) { const u = R.t - tw; if (u > 0 && u < 0.35) { flap = 0.7; hop = Math.sin(Math.PI * u / 0.35) * 0.25; } }
+        pleco.group.position.copy(P.pos); pleco.group.position.y += hop;
+        const f2 = R.fwd.clone().applyAxisAngle(UP, R.yaw);
+        quatFromBasis(f2, UP, pleco.group.quaternion);
         pleco.group.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), R.roll));
-        pleco.amp = 0; pleco.animate(time, 0);
+        pleco.phase += dt * 20; pleco.amp = flap ? 0.25 : 0;
+        pleco.animate(time, flap);
       }
       return;
     }
     // when the aimara closes in during a hunt, the pleco scuttles away along the sand
     const chased = A.prey && A.prey.type === 'pleco' && aimaraHead().distanceTo(P.pos) < 16;
+    P.alarm = chased ? 1 : Math.max(0, (P.alarm || 0) - dt * 0.4);
     if (chased && P.mode === 'floor') {
       const away = P.pos.clone().sub(A.pos).setY(0).normalize();
       P.target.set(clamp(P.pos.x + away.x * 20, -66, 66), 0, clamp(P.pos.z + away.z * 20, -8, 25));
@@ -1699,7 +1841,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
       }
       if (P.mode === 'glass') P.stay -= dt;
       if (P.mode !== 'swim') {
-        const speed = P.moving ? (P.food ? 4 : 2.4) : 0;
+        const speed = P.moving ? (P.alarm > 0.5 ? 4.6 : P.food ? 4 : 2.4) : 0;
         if (P.mode === 'floor') {
           const want = Math.atan2(P.target.z - P.pos.z, P.target.x - P.pos.x);
           if (P.moving) P.h += clamp(angleTo(P.h, want), -1.1 * dt, 1.1 * dt);
@@ -1721,7 +1863,9 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
       }
     }
     pleco.group.position.copy(P.pos);
-    pleco.animate(time, flap);
+    pleco.animate(time, flap + (P.alarm > 0.5 ? 0.25 : 0));
+    // when it senses the aimara it locks its sail-fin spines upright
+    if (P.alarm > 0) { const sail = pleco.fins.find(f => f.sail); if (sail) sail.mesh.scale.y = 1 + 0.3 * P.alarm; }
   }
 
   // ---------- UI ----------
@@ -1965,6 +2109,8 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     makePuddle(0, -80.55, 64, 95, animate ? 0.05 : 1);
     makePuddle(0, 0.45, 0, 40, animate ? 0.05 : 1); puddles[1].scale.set(animate ? 0.05 : 1.9, animate ? 0.05 : 0.78, 1);
     A.prey = null; A.attn = null; A.stranded = { t: 0, next: 0.6, hop: animate ? 1 : 0, side: Math.random() < 0.5 ? 1 : -1 };
+    if (tailChunk) { scene.remove(tailChunk.grp); tailChunk = null; }
+    if (P.held) { P.held = false; P.gone = false; tearPleco(false); }   // dropped mid-bite when the glass breaks
     if (P.mode !== 'floor') { P.mode = 'floor'; P.pos.set(P.pos.x, 0, 24); }
     P.moving = false; P.food = null;
     if (animate) { drainT = 0; }
