@@ -258,6 +258,8 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-config.js"></script>
 <script>
 (function () {
   if (!window.THREE) { fail(); return; }
@@ -1908,7 +1910,7 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
   const warnStep = document.getElementById('warn-step'), warnGo = document.getElementById('warn-go'), warnGoLabel = document.getElementById('warn-go-label');
   const warnCancel = document.getElementById('warn-cancel'), warnFill = warnGo.querySelector('.fill');
   let step = 0, holdT = 0, holding = false, holdRAF = 0;
-  function sharedSmashPossible() { return !!(sdb && myId && canWrite !== false); }
+  function sharedSmashPossible() { return sbReady || !!(sdb && myId && canWrite !== false); }
   const STEPS = [
     { t: '수조를 부술까요?', b: () => '이 버튼을 누르면 유리가 산산조각 나고 540L의 물이 전부 쏟아져요.', go: '계속', cancel: '그만두기' },
     { t: '정말요? 되돌릴 수 없어요', b: () => sharedSmashPossible()
@@ -1981,7 +1983,10 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
   }
   async function doSmash() {
     iSmashed = true;
-    if (sharedSmashPossible()) {
+    if (sbReady) {
+      const { error } = await sb.rpc('smash_tank');
+      if (!error) { breakTank(1000 + round, true, false); return; }
+    } else if (sharedSmashPossible()) {
       try {
         await sdb.doc('smashes/' + myId).set({ round, at: Date.now() });
         breakTank(1000 + round, true, false);
@@ -2014,6 +2019,33 @@ body.guest .bar { bottom: calc(env(safe-area-inset-bottom, 0px) + 104px); }
     const done = () => { syncBroken(firstSync); if (gotRound && gotSmashes) firstSync = false; };
     sdb.doc('control/restore').onSnapshot(s => { round = s.exists ? (Number(s.data().round) || 0) : 0; gotRound = true; done(); }, () => {});
     sdb.collection('smashes').onSnapshot(q => { smashRounds = q.docs.map(d => Number(d.data().round)); gotSmashes = true; done(); }, () => {});
+  })();
+
+  // Outside Claude (GitHub Pages) the shared state lives in Supabase: one row tank {broken, round}.
+  // Visitors can only call smash_tank(); the owner restores from the Supabase dashboard (restore_tank()).
+  const sb = !(window.claude && claude.use) && window.getSupabase ? window.getSupabase() : null;
+  let sbReady = false;
+  if (sb) (async () => {
+    let first = true;
+    const apply = (row) => {
+      if (!row) return;
+      round = Number(row.round) || 0;
+      if (row.broken && (!broken || brokenLocal)) {
+        if (brokenLocal) restoreTankSilently();
+        breakTank(1000 + round, !first, false);
+        if (!iSmashed) showGone();
+      } else if (!row.broken && broken && !brokenLocal) { restoreTank(first); iSmashed = false; goneEl.hidden = true; }
+      document.title = row.broken ? '깨진 수조 · 누군가가 부쉈어요' : '아이마라 수조';
+      first = false;
+    };
+    const refresh = async () => {
+      const { data, error } = await sb.from('tank').select('broken, round').eq('id', 1).maybeSingle();
+      if (!error && data) { sbReady = true; apply(data); }
+    };
+    await refresh();
+    sb.channel('tank-state').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'tank' }, p => apply(p.new)).subscribe();
+    // a sleeping tab can miss realtime messages: re-read when it comes back
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   })();
 
   // a stamped broken state shows at once, for everyone; signed-in views then follow the shared db state

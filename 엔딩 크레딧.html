@@ -224,6 +224,19 @@ pre.mono { margin: 0; font-family: var(--f-mono); font-size: 12.5px; line-height
 .cctv-ctrl input { flex: 1; min-width: 0; accent-color: var(--machine); }
 .cctv-time { font-family: var(--f-mono); font-size: 22px; font-weight: 700; text-align: center; color: var(--machine); }
 
+/* ranking (Supabase) */
+.rank-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: #fff; border: 1px solid var(--paper-2); border-radius: 8px; padding: 12px; }
+.rank-form label { font-size: 14px; font-weight: 700; }
+.rank-form input { flex: 1; min-width: 120px; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--paper-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.rank-wrap { max-height: 46vh; overflow: auto; border: 1px solid var(--paper-2); border-radius: 8px; background: #fff; }
+.rank { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rank th, .rank td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--paper-2); white-space: nowrap; }
+.rank th { position: sticky; top: 0; background: #fff; font-size: 11px; color: var(--ink-soft); font-weight: 700; }
+.rank td.n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.rank td.who { white-space: normal; word-break: break-all; font-weight: 700; }
+.rank tr.me td { background: #fff4c8; }
+.rank .ending-tag { font-size: 11px; padding: 1px 8px; }
+
 /* result */
 .result-stars { font-size: 34px; color: var(--code); letter-spacing: .15em; }
 .score { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -366,6 +379,7 @@ button, .chip, .card, select, input { touch-action: manipulation; -webkit-tap-hi
     <div class="gauge"><span class="lbl">경계 모드까지</span><span id="clock">90:00</span></div>
     <button class="ghost" id="pauseBtn" type="button">일시정지</button>
     <button class="ghost" id="rulesBtn" type="button">규칙</button>
+    <button class="ghost" id="rankBtn" type="button" hidden>랭킹</button>
   </div>
 </header>
 
@@ -398,6 +412,8 @@ button, .chip, .card, select, input { touch-action: manipulation; -webkit-tap-hi
 
 <div id="toast" role="status"></div>
 <div id="layer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <script>
 (() => {
 /* ===== art helpers ===== */
@@ -1517,6 +1533,7 @@ function showWin() {
   overlay(`<div class="eyebrow">ENDING · 발견한 엔딩 ${endingsFound().length}/3</div>
     <span class="ending-tag">${title}</span><h2>${S.ending === "clean" ? "아무것도 부수지 않고 나왔다" : S.ending === "bill" ? "손해배상 청구서" : "새벽의 파출소"}</h2>
     <p>${story}</p>${bill}
+    ${sbc ? `<div id="rankBox"></div>` : ""}
     <div class="score">
       <div><b>${fmt(Math.max(0, remaining()))}</b><small>남은 시간</small></div>
       <div><b>${S.hints}</b><small>본 힌트</small></div>
@@ -1526,8 +1543,55 @@ function showWin() {
       <div><b>${S.seen.includes(97) ? "발견" : "못 찾음"}</b><small>숨은 휴게실</small></div>
     </div>
     <div class="row"><button class="btn plain" type="button" data-act="close">카드 다시 보기</button><button class="btn go" type="button" data-act="again">다시 하기</button></div>`,
-  (ov) => onAct(ov, { close: closeOverlay, again: restart }));
+  (ov) => { onAct(ov, { close: closeOverlay, again: restart }); if (sbc) mountRankBox(ov.querySelector("#rankBox")); });
 }
+
+/* ---------- ranking (Supabase; only when supabase-config.js is filled in) ---------- */
+const sbc = window.getSupabase ? window.getSupabase() : null;
+const RANK_ORDER = { clean: 0, bill: 1, police: 2 };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function fetchRanks() {
+  const { data, error } = await sbc.from("escape_records")
+    .select("id, nickname, ending, remaining_sec, hints, alarms, damage, found_lounge, created_at")
+    .order("remaining_sec", { ascending: false }).limit(500);
+  if (error) throw error;
+  return data.sort((a, b) => RANK_ORDER[a.ending] - RANK_ORDER[b.ending] || b.remaining_sec - a.remaining_sec || a.created_at.localeCompare(b.created_at)).slice(0, 30);
+}
+function rankTable(rows, meId) {
+  if (!rows.length) return `<p class="small">아직 기록이 없어요. 첫 번째 탈출자가 되어 보세요.</p>`;
+  return `<div class="rank-wrap"><table class="rank"><thead><tr><th>#</th><th>닉네임</th><th>엔딩</th><th>남은 시간</th><th>힌트</th><th>휴게실</th></tr></thead><tbody>${rows.map((r, i) =>
+    `<tr${r.id === meId ? ' class="me"' : ""}><td class="n">${i + 1}</td><td class="who">${esc(r.nickname)}</td><td><span class="ending-tag">${ENDINGS[r.ending][0]}</span></td><td class="n">${fmt(r.remaining_sec)}</td><td class="n">${r.hints}</td><td>${r.found_lounge ? "발견" : "–"}</td></tr>`).join("")}</tbody></table></div>`;
+}
+async function renderRanks(box, meId) {
+  box.innerHTML = `<p class="small">랭킹을 불러오는 중…</p>`;
+  try { box.innerHTML = `<div class="eyebrow">TOP 30 · 엔딩 등급 → 남은 시간 순</div>` + rankTable(await fetchRanks(), meId); }
+  catch (e) { box.innerHTML = `<p class="small">랭킹을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>`; }
+}
+function mountRankBox(box) {
+  if (S.submittedId) return renderRanks(box, S.submittedId);
+  box.innerHTML = `<form class="rank-form"><label for="rankNick">랭킹에 남기기</label><input id="rankNick" maxlength="12" placeholder="닉네임 (12자까지)" autocomplete="nickname" required><button class="btn go" type="submit">등록</button></form><p class="small" id="rankMsg" hidden></p>`;
+  const form = box.querySelector("form"), msg = box.querySelector("#rankMsg");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nickname = form.rankNick.value.trim();
+    if (!nickname) return;
+    form.querySelector("button").disabled = true;
+    const { data, error } = await sbc.from("escape_records").insert({
+      nickname, ending: S.ending, remaining_sec: Math.max(0, Math.round(remaining())), hints: S.hints,
+      alarms: S.alarms, damage: S.damage, found_lounge: S.seen.includes(97),
+    }).select("id").single();
+    if (error) { form.querySelector("button").disabled = false; msg.hidden = false; msg.textContent = "등록하지 못했어요. 다시 눌러 주세요."; return; }
+    S.submittedId = data.id; save();
+    renderRanks(box, data.id);
+  });
+}
+function showRanks() {
+  overlay(`<div class="eyebrow">LEADERBOARD</div><h2>탈출 랭킹</h2><div id="rankBox"></div>
+    <div class="row"><button class="btn go" type="button" data-act="close">닫기</button></div>`,
+  (ov) => { onAct(ov, { close: closeOverlay }); renderRanks(ov.querySelector("#rankBox"), S.submittedId); });
+}
+if (sbc) { $("rankBtn").hidden = false; $("rankBtn").addEventListener("click", showRanks); }
+
 function showTimeout() {
   S.timeoutShown = true; save();
   overlay(`<div class="eyebrow">03:30 · 심야 경계 모드</div><h2>경계 모드가 켜졌다</h2>
