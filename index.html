@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>practice · 코드로 만든 작품</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f5f2; --fg:#1d1d1b; --mute:#6b6a66; --card:#fff; --line:#e3e1dc; --accent:#2f6f5e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141413; --fg:#ecebe7; --mute:#9a9893; --card:#1d1d1b; --line:#2c2b29; --accent:#7cc4ad; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 -apple-system, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 72px 24px 48px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  p.lead { margin: 0 0 40px; color: var(--mute); }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  a.card { display:block; padding: 20px 22px; background:var(--card); border:1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+  a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .t { font-weight: 650; font-size: 18px; }
+  .t::after { content: " →"; color: var(--accent); }
+  .d { color: var(--mute); font-size: 14.5px; margin-top: 2px; }
+  footer { margin-top: 48px; color: var(--mute); font-size: 13px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>코드로 만든 작품</h1>
+  <p class="lead">Claude Code와 함께 만든 웹 페이지 모음이에요.</p>
+  <ul>
+    <li><a class="card" href="아이마라 수조/">
+      <div class="t">아이마라 수조</div>
+      <div class="d">150×60×60 수조를 Three.js로 옮긴 3D 뷰어. 드래그해서 돌려 보세요.</div>
+    </a></li>
+    <li><a class="card" href="엔딩 크레딧.html">
+      <div class="t">엔딩 크레딧</div>
+      <div class="d">심야 영화를 보다 잠든 관객이 백화점을 빠져나가는 90분 방탈출 카드 게임.</div>
+    </a></li>
+    <li><a class="card" href="메모장.html">
+      <div class="t">메모장</div>
+      <div class="d">간단한 메모장. 쓴 메모는 지금 쓰는 브라우저에만 저장돼요.</div>
+    </a></li>
+  </ul>
+  <footer><a href="https://github.com/kimsooho-svg/practice">GitHub에서 코드 보기</a></footer>
+</main>
+</body>
+</html>
